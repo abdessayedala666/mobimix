@@ -1,0 +1,28 @@
+server:
+  port: 4000
+
+spring:
+  application:
+    name: user-service
+  mongodb:
+    uri: ${SPRING_MONGODB_URI:mongodb://localhost:27017/user_db}
+  data:
+    mongodb:
+      auto-index-creation: true # creates the unique index on users.email
+  graphql:
+    graphiql:
+      enabled: true # interactive console at http://localhost:4000/graphiql
+    schema:
+      printer:
+        enabled: true # schema at http://localhost:4000/graphql/schema
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:dev-only-secret-change-me-please-32-chars-min}
+    expiration-hours: ${JWT_EXPIRATION_HOURS:24}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

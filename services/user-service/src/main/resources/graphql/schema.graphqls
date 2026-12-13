@@ -1,0 +1,130 @@
+# MobiMix User Service - GraphQL API
+# Endpoint: POST /graphql   Console: /graphiql
+# Authenticated operations need the header:  Authorization: Bearer <token>
+
+enum Priority {
+  BALANCED
+  FASTEST
+  CHEAPEST
+  GREENEST
+  COMFORTABLE
+}
+
+enum TransportMode {
+  WALK
+  BIKE
+  BICLOO
+  BUS
+  TRAM
+  BOAT
+  TRAIN
+  CARPOOL
+}
+
+type Preferences {
+  priority: Priority!
+  allowedModes: [TransportMode!]!
+  maxWalkMeters: Int!
+  hasOwnBike: Boolean!
+}
+
+type User {
+  id: ID!
+  email: String!
+  displayName: String!
+  createdAt: String!
+  preferences: Preferences!
+}
+
+"A copy of a journey summary (the Journey Service itself stores nothing)."
+type SavedJourney {
+  id: ID!
+  title: String!
+  originLabel: String!
+  destinationLabel: String!
+  modes: [TransportMode!]!
+  durationMin: Int!
+  costEur: Float!
+  co2Grams: Int!
+  transfers: Int!
+  journeyRef: String
+  createdAt: String!
+}
+
+type Place {
+  label: String!
+  lat: Float!
+  lon: Float!
+}
+
+"One search made by the user, newest first in searchHistory."
+type SearchEntry {
+  id: ID!
+  origin: Place!
+  destination: Place!
+  priority: Priority!
+  resultCount: Int!
+  "Title of the best journey found, e.g. Tram 1 + Navibus N1"
+  bestTitle: String
+  bestDurationMin: Int
+  searchedAt: String!
+}
+
+type AuthPayload {
+  token: String!
+  user: User!
+}
+
+input PreferencesInput {
+  priority: Priority
+  allowedModes: [TransportMode!]
+  maxWalkMeters: Int
+  hasOwnBike: Boolean
+}
+
+input SaveJourneyInput {
+  title: String!
+  originLabel: String!
+  destinationLabel: String!
+  modes: [TransportMode!]!
+  durationMin: Int!
+  costEur: Float!
+  co2Grams: Int!
+  transfers: Int!
+  journeyRef: String
+}
+
+input PlaceInput {
+  label: String!
+  lat: Float!
+  lon: Float!
+}
+
+input RecordSearchInput {
+  origin: PlaceInput!
+  destination: PlaceInput!
+  priority: Priority!
+  resultCount: Int!
+  bestTitle: String
+  bestDurationMin: Int
+}
+
+type Query {
+  "The logged-in user, or null without a valid token."
+  me: User
+  savedJourneys: [SavedJourney!]!
+  "The user's last searches, newest first (at most 50 are kept)."
+  searchHistory(limit: Int): [SearchEntry!]!
+}
+
+type Mutation {
+  register(email: String!, password: String!, displayName: String): AuthPayload!
+  login(email: String!, password: String!): AuthPayload!
+  updatePreferences(input: PreferencesInput!): Preferences!
+  saveJourney(input: SaveJourneyInput!): SavedJourney!
+  deleteSavedJourney(id: ID!): Boolean!
+  recordSearch(input: RecordSearchInput!): SearchEntry!
+  deleteSearch(id: ID!): Boolean!
+  "Deletes the whole history, returns how many searches were removed."
+  clearSearchHistory: Int!
+}

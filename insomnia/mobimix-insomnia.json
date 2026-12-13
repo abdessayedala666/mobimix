@@ -1,0 +1,983 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-12-13T20:00:00.000Z",
+  "__export_source": "mobimix.generator",
+  "resources": [
+    {
+      "_id": "wrk_mobimix",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "MobiMix",
+      "description": "All MobiMix APIs through the nginx reverse proxy (http://localhost:8080).",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_base",
+      "_type": "environment",
+      "parentId": "wrk_mobimix",
+      "name": "Base Environment",
+      "data": {
+        "base_url": "http://localhost:8080",
+        "token": "",
+        "gare_lat": 47.2177,
+        "gare_lon": -1.5417,
+        "trentemoult_lat": 47.1952,
+        "trentemoult_lon": -1.5791
+      },
+      "dataPropertyOrder": {
+        "&": [
+          "base_url",
+          "token",
+          "gare_lat",
+          "gare_lon",
+          "trentemoult_lat",
+          "trentemoult_lon"
+        ]
+      }
+    },
+    {
+      "_id": "jar_mobimix",
+      "_type": "cookie_jar",
+      "parentId": "wrk_mobimix",
+      "name": "Default Jar",
+      "cookies": []
+    },
+    {
+      "_id": "fld_journey",
+      "_type": "request_group",
+      "parentId": "wrk_mobimix",
+      "name": "1 · Journey Service (FastAPI, REST)",
+      "description": "Multimodal journey search and scoring. OpenAPI docs: {{ _.base_url }}/api/journeys/docs",
+      "metaSortKey": -3
+    },
+    {
+      "_id": "req_01",
+      "_type": "request",
+      "parentId": "fld_journey",
+      "name": "Health",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/journeys/health",
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "body": {},
+      "metaSortKey": 1,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_02",
+      "_type": "request",
+      "parentId": "fld_journey",
+      "name": "Search · Gare de Nantes → Trentemoult (greenest)",
+      "description": "Tram 1 + Navibus N1 is expected. Copy search_id / a journey id for the next requests.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/journeys/search",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"origin\": {\n    \"label\": \"Gare de Nantes\",\n    \"lat\": 47.2177,\n    \"lon\": -1.5417\n  },\n  \"destination\": {\n    \"label\": \"Trentemoult, Rezé\",\n    \"lat\": 47.1952,\n    \"lon\": -1.5791\n  },\n  \"departure_time\": \"2026-12-15T08:30:00+01:00\",\n  \"preferences\": {\n    \"priority\": \"GREENEST\",\n    \"max_walk_m\": 1000,\n    \"has_own_bike\": false\n  }\n}"
+      },
+      "metaSortKey": 2,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_03",
+      "_type": "request",
+      "parentId": "fld_journey",
+      "name": "Search · Orvault → Commerce (fastest, own bike)",
+      "description": "Shows bike + tram via a bike park, bus + tram, carpool.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/journeys/search",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"origin\": {\n    \"label\": \"Orvault Bourg\",\n    \"lat\": 47.2711,\n    \"lon\": -1.6225\n  },\n  \"destination\": {\n    \"label\": \"Place du Commerce\",\n    \"lat\": 47.2133,\n    \"lon\": -1.5583\n  },\n  \"departure_time\": \"2026-12-15T08:00:00+01:00\",\n  \"preferences\": {\n    \"priority\": \"FASTEST\",\n    \"has_own_bike\": true\n  }\n}"
+      },
+      "metaSortKey": 3,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_04",
+      "_type": "request",
+      "parentId": "fld_journey",
+      "name": "Search · Commerce → Clisson (carpool / train)",
+      "description": "Train legs appear only when SNCF_API_TOKEN is set.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/journeys/search",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"origin\": {\n    \"label\": \"Place du Commerce\",\n    \"lat\": 47.2133,\n    \"lon\": -1.5583\n  },\n  \"destination\": {\n    \"label\": \"Clisson\",\n    \"lat\": 47.0866,\n    \"lon\": -1.2826\n  },\n  \"preferences\": {\n    \"priority\": \"BALANCED\"\n  }\n}"
+      },
+      "metaSortKey": 4,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_05",
+      "_type": "request",
+      "parentId": "fld_journey",
+      "name": "Search · only tram and boat allowed",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/journeys/search",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"origin\": {\n    \"label\": \"Gare de Nantes\",\n    \"lat\": 47.2177,\n    \"lon\": -1.5417\n  },\n  \"destination\": {\n    \"label\": \"Trentemoult\",\n    \"lat\": 47.1952,\n    \"lon\": -1.5791\n  },\n  \"preferences\": {\n    \"priority\": \"COMFORTABLE\",\n    \"allowed_modes\": [\n      \"WALK\",\n      \"TRAM\",\n      \"BOAT\"\n    ],\n    \"max_walk_m\": 1200,\n    \"has_own_bike\": false\n  }\n}"
+      },
+      "metaSortKey": 5,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_06",
+      "_type": "request",
+      "parentId": "fld_journey",
+      "name": "Search · invalid (outside Loire-Atlantique) → 422",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/journeys/search",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"origin\": {\n    \"lat\": 48.8566,\n    \"lon\": 2.3522\n  },\n  \"destination\": {\n    \"lat\": 47.2,\n    \"lon\": -1.55\n  }\n}"
+      },
+      "metaSortKey": 6,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_07",
+      "_type": "request",
+      "parentId": "fld_journey",
+      "name": "Geocode (proxy)",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/journeys/geocode?q=chateau des ducs&limit=5",
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "body": {},
+      "metaSortKey": 7,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_08",
+      "_type": "request",
+      "parentId": "fld_journey",
+      "name": "Scoring rules (weights, CO2 factors, fares)",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/journeys/scoring",
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "body": {},
+      "metaSortKey": 8,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "fld_transport",
+      "_type": "request_group",
+      "parentId": "wrk_mobimix",
+      "name": "2 · Transportation Data Service (Express.js, REST)",
+      "description": "External APIs, normalized and cached in MongoDB. Endpoint list: GET {{ _.base_url }}/api/transport",
+      "metaSortKey": -12
+    },
+    {
+      "_id": "req_09",
+      "_type": "request",
+      "parentId": "fld_transport",
+      "name": "Endpoint index",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/transport",
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "body": {},
+      "metaSortKey": 9,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_10",
+      "_type": "request",
+      "parentId": "fld_transport",
+      "name": "Health (imports + source status)",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/transport/health",
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "body": {},
+      "metaSortKey": 10,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_11",
+      "_type": "request",
+      "parentId": "fld_transport",
+      "name": "Geocode (IGN)",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/transport/geocode?q=gare de nantes&limit=5",
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "body": {},
+      "metaSortKey": 11,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_12",
+      "_type": "request",
+      "parentId": "fld_transport",
+      "name": "Walking route (IGN)",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/transport/route?from=-1.5536,47.2173&to=-1.5420,47.2065&profile=pedestrian",
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "body": {},
+      "metaSortKey": 12,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_13",
+      "_type": "request",
+      "parentId": "fld_transport",
+      "name": "Car route (IGN)",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/transport/route?from=-1.6225,47.2711&to=-1.5583,47.2133&profile=car",
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "body": {},
+      "metaSortKey": 13,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_14",
+      "_type": "request",
+      "parentId": "fld_transport",
+      "name": "Lines · tram",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/transport/lines?mode=TRAM",
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "body": {},
+      "metaSortKey": 14,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_15",
+      "_type": "request",
+      "parentId": "fld_transport",
+      "name": "Lines · Navibus boats",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/transport/lines?mode=BOAT",
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "body": {},
+      "metaSortKey": 15,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_16",
+      "_type": "request",
+      "parentId": "fld_transport",
+      "name": "Lines · bus",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/transport/lines?mode=BUS",
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "body": {},
+      "metaSortKey": 16,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_17",
+      "_type": "request",
+      "parentId": "fld_transport",
+      "name": "Stops near Gare de Nantes",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/transport/stops?lat={{ _.gare_lat }}&lon={{ _.gare_lon }}&radius=400",
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "body": {},
+      "metaSortKey": 17,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_18",
+      "_type": "request",
+      "parentId": "fld_transport",
+      "name": "Network (used by the Journey Service, ~400 KB)",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/transport/network",
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "body": {},
+      "metaSortKey": 18,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_19",
+      "_type": "request",
+      "parentId": "fld_transport",
+      "name": "Bicloo stations (real-time GBFS)",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/transport/bike/stations?lat={{ _.gare_lat }}&lon={{ _.gare_lon }}&radius=600",
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "body": {},
+      "metaSortKey": 19,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_20",
+      "_type": "request",
+      "parentId": "fld_transport",
+      "name": "Bike parks (véloparcs)",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/transport/bike/parks?lat={{ _.gare_lat }}&lon={{ _.gare_lon }}&radius=1000",
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "body": {},
+      "metaSortKey": 20,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_21",
+      "_type": "request",
+      "parentId": "fld_transport",
+      "name": "Carpool areas",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/transport/carpool/areas?lat=47.2711&lon=-1.6225&radius=5000",
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "body": {},
+      "metaSortKey": 21,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_22",
+      "_type": "request",
+      "parentId": "fld_transport",
+      "name": "Train stations (SNCF, needs token)",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/transport/train/stations?lat={{ _.gare_lat }}&lon={{ _.gare_lon }}&radius=3000",
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "body": {},
+      "metaSortKey": 22,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_23",
+      "_type": "request",
+      "parentId": "fld_transport",
+      "name": "Train journeys (SNCF, needs token)",
+      "description": "Nantes → Clisson. Station ids come from 'Train stations'.",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/transport/train/journeys?from=stop_area:SNCF:87481002&to=stop_area:SNCF:87481614&datetime=2026-12-15T08:00:00%2B01:00",
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "body": {},
+      "metaSortKey": 23,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_24",
+      "_type": "request",
+      "parentId": "fld_transport",
+      "name": "Fares (Naolib GTFS + Bicloo)",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/transport/fares",
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "body": {},
+      "metaSortKey": 24,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_25",
+      "_type": "request",
+      "parentId": "fld_transport",
+      "name": "CO2 factors (ADEME Impact CO2)",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/transport/co2-factors",
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "body": {},
+      "metaSortKey": 25,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_26",
+      "_type": "request",
+      "parentId": "fld_transport",
+      "name": "Re-import GTFS (background)",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/transport/admin/import-gtfs",
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "body": {},
+      "metaSortKey": 26,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_27",
+      "_type": "request",
+      "parentId": "fld_transport",
+      "name": "Invalid parameter → 422",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/transport/stops?lat=abc&lon=-1.55",
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "body": {},
+      "metaSortKey": 27,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "fld_user",
+      "_type": "request_group",
+      "parentId": "wrk_mobimix",
+      "name": "3 · User Service (Spring Boot, GraphQL)",
+      "description": "Run Register or Login, copy data.*.token into the environment variable `token`. GraphiQL console: {{ _.base_url }}/graphiql",
+      "metaSortKey": -32
+    },
+    {
+      "_id": "req_28",
+      "_type": "request",
+      "parentId": "fld_user",
+      "name": "Health",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/users/health",
+      "parameters": [],
+      "headers": [],
+      "authentication": {},
+      "body": {},
+      "metaSortKey": 28,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_29",
+      "_type": "request",
+      "parentId": "fld_user",
+      "name": "register",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/graphql",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "body": {
+        "mimeType": "application/graphql",
+        "text": "{\n  \"query\": \"mutation Register($email: String!, $password: String!, $displayName: String) {\\n  register(email: $email, password: $password, displayName: $displayName) {\\n    token\\n    user { id email displayName createdAt preferences { priority allowedModes maxWalkMeters hasOwnBike } }\\n  }\\n}\",\n  \"variables\": {\n    \"email\": \"ana@example.com\",\n    \"password\": \"loire2026!\",\n    \"displayName\": \"Ana\"\n  }\n}"
+      },
+      "metaSortKey": 29,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_30",
+      "_type": "request",
+      "parentId": "fld_user",
+      "name": "login",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/graphql",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "body": {
+        "mimeType": "application/graphql",
+        "text": "{\n  \"query\": \"mutation Login($email: String!, $password: String!) {\\n  login(email: $email, password: $password) {\\n    token\\n    user { id email displayName createdAt preferences { priority allowedModes maxWalkMeters hasOwnBike } }\\n  }\\n}\",\n  \"variables\": {\n    \"email\": \"ana@example.com\",\n    \"password\": \"loire2026!\"\n  }\n}"
+      },
+      "metaSortKey": 30,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_31",
+      "_type": "request",
+      "parentId": "fld_user",
+      "name": "login · wrong password (UNAUTHORIZED)",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/graphql",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "body": {
+        "mimeType": "application/graphql",
+        "text": "{\n  \"query\": \"mutation { login(email: \\\"ana@example.com\\\", password: \\\"wrong-password\\\") { token } }\",\n  \"variables\": {}\n}"
+      },
+      "metaSortKey": 31,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_32",
+      "_type": "request",
+      "parentId": "fld_user",
+      "name": "me",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/graphql",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      },
+      "body": {
+        "mimeType": "application/graphql",
+        "text": "{\n  \"query\": \"query Me {\\n  me { id email displayName createdAt preferences { priority allowedModes maxWalkMeters hasOwnBike } }\\n}\",\n  \"variables\": {}\n}"
+      },
+      "metaSortKey": 32,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_33",
+      "_type": "request",
+      "parentId": "fld_user",
+      "name": "me · without token (returns null)",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/graphql",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "body": {
+        "mimeType": "application/graphql",
+        "text": "{\n  \"query\": \"{ me { email } }\",\n  \"variables\": {}\n}"
+      },
+      "metaSortKey": 33,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_34",
+      "_type": "request",
+      "parentId": "fld_user",
+      "name": "updatePreferences",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/graphql",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      },
+      "body": {
+        "mimeType": "application/graphql",
+        "text": "{\n  \"query\": \"mutation Prefs($input: PreferencesInput!) {\\n  updatePreferences(input: $input) { priority allowedModes maxWalkMeters hasOwnBike }\\n}\",\n  \"variables\": {\n    \"input\": {\n      \"priority\": \"GREENEST\",\n      \"allowedModes\": [\n        \"WALK\",\n        \"BIKE\",\n        \"TRAM\",\n        \"BUS\",\n        \"BOAT\",\n        \"TRAIN\"\n      ],\n      \"maxWalkMeters\": 1200,\n      \"hasOwnBike\": true\n    }\n  }\n}"
+      },
+      "metaSortKey": 34,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_35",
+      "_type": "request",
+      "parentId": "fld_user",
+      "name": "updatePreferences · invalid (BAD_REQUEST)",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/graphql",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      },
+      "body": {
+        "mimeType": "application/graphql",
+        "text": "{\n  \"query\": \"mutation { updatePreferences(input: { maxWalkMeters: 50 }) { maxWalkMeters } }\",\n  \"variables\": {}\n}"
+      },
+      "metaSortKey": 35,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_36",
+      "_type": "request",
+      "parentId": "fld_user",
+      "name": "saveJourney",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/graphql",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      },
+      "body": {
+        "mimeType": "application/graphql",
+        "text": "{\n  \"query\": \"mutation Save($input: SaveJourneyInput!) {\\n  saveJourney(input: $input) { id title modes durationMin costEur co2Grams createdAt }\\n}\",\n  \"variables\": {\n    \"input\": {\n      \"title\": \"Tram 1 + Navibus N1\",\n      \"originLabel\": \"Gare de Nantes\",\n      \"destinationLabel\": \"Trentemoult\",\n      \"modes\": [\n        \"TRAM\",\n        \"BOAT\"\n      ],\n      \"durationMin\": 43,\n      \"costEur\": 1.8,\n      \"co2Grams\": 219,\n      \"transfers\": 1,\n      \"journeyRef\": null\n    }\n  }\n}"
+      },
+      "metaSortKey": 36,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_37",
+      "_type": "request",
+      "parentId": "fld_user",
+      "name": "savedJourneys",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/graphql",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      },
+      "body": {
+        "mimeType": "application/graphql",
+        "text": "{\n  \"query\": \"query Saved {\\n  savedJourneys { id title originLabel destinationLabel modes durationMin costEur co2Grams transfers createdAt }\\n}\",\n  \"variables\": {}\n}"
+      },
+      "metaSortKey": 37,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_38",
+      "_type": "request",
+      "parentId": "fld_user",
+      "name": "deleteSavedJourney",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/graphql",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      },
+      "body": {
+        "mimeType": "application/graphql",
+        "text": "{\n  \"query\": \"mutation Delete($id: ID!) { deleteSavedJourney(id: $id) }\",\n  \"variables\": {\n    \"id\": \"PASTE_SAVED_JOURNEY_ID\"\n  }\n}"
+      },
+      "metaSortKey": 38,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_39",
+      "_type": "request",
+      "parentId": "fld_user",
+      "name": "savedJourneys · without token (UNAUTHORIZED)",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/graphql",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "body": {
+        "mimeType": "application/graphql",
+        "text": "{\n  \"query\": \"{ savedJourneys { id } }\",\n  \"variables\": {}\n}"
+      },
+      "metaSortKey": 39,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_40",
+      "_type": "request",
+      "parentId": "fld_user",
+      "name": "recordSearch",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/graphql",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      },
+      "body": {
+        "mimeType": "application/graphql",
+        "text": "{\n  \"query\": \"mutation Record($input: RecordSearchInput!) {\\n  recordSearch(input: $input) { id origin { label lat lon } destination { label lat lon } priority resultCount bestTitle bestDurationMin searchedAt }\\n}\",\n  \"variables\": {\n    \"input\": {\n      \"origin\": {\n        \"label\": \"Gare de Nantes\",\n        \"lat\": 47.2177,\n        \"lon\": -1.5417\n      },\n      \"destination\": {\n        \"label\": \"Trentemoult, Rez\\u00e9\",\n        \"lat\": 47.1952,\n        \"lon\": -1.5791\n      },\n      \"priority\": \"BALANCED\",\n      \"resultCount\": 3,\n      \"bestTitle\": \"Tram 1 + Navibus N1\",\n      \"bestDurationMin\": 43\n    }\n  }\n}"
+      },
+      "metaSortKey": 40,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_41",
+      "_type": "request",
+      "parentId": "fld_user",
+      "name": "searchHistory (last 3)",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/graphql",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      },
+      "body": {
+        "mimeType": "application/graphql",
+        "text": "{\n  \"query\": \"query History($limit: Int) {\\n  searchHistory(limit: $limit) { id origin { label lat lon } destination { label lat lon } priority resultCount bestTitle bestDurationMin searchedAt }\\n}\",\n  \"variables\": {\n    \"limit\": 3\n  }\n}"
+      },
+      "metaSortKey": 41,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_42",
+      "_type": "request",
+      "parentId": "fld_user",
+      "name": "deleteSearch",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/graphql",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      },
+      "body": {
+        "mimeType": "application/graphql",
+        "text": "{\n  \"query\": \"mutation DeleteSearch($id: ID!) { deleteSearch(id: $id) }\",\n  \"variables\": {\n    \"id\": \"PASTE_SEARCH_ENTRY_ID\"\n  }\n}"
+      },
+      "metaSortKey": 42,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_43",
+      "_type": "request",
+      "parentId": "fld_user",
+      "name": "clearSearchHistory",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/graphql",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}",
+        "prefix": "Bearer"
+      },
+      "body": {
+        "mimeType": "application/graphql",
+        "text": "{\n  \"query\": \"mutation { clearSearchHistory }\",\n  \"variables\": {}\n}"
+      },
+      "metaSortKey": 43,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    },
+    {
+      "_id": "req_44",
+      "_type": "request",
+      "parentId": "fld_user",
+      "name": "searchHistory · without token (UNAUTHORIZED)",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/graphql",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "body": {
+        "mimeType": "application/graphql",
+        "text": "{\n  \"query\": \"{ searchHistory { id } }\",\n  \"variables\": {}\n}"
+      },
+      "metaSortKey": 44,
+      "settingSendCookies": true,
+      "settingStoreCookies": true
+    }
+  ]
+}

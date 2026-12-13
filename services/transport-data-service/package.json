@@ -1,0 +1,20 @@
+{
+  "name": "mobimix-transport-data-service",
+  "version": "1.0.0",
+  "description": "MobiMix Transportation Data Service: external transport APIs, normalization and MongoDB cache (Express.js)",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "mongodb": "^7.10.0",
+    "yauzl": "^3.4.0"
+  }
+}

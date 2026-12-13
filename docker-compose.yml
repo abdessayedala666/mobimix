@@ -1,0 +1,78 @@
+name: mobimix
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    # Uncomment to inspect the data with MongoDB Compass on localhost:27017
+    # ports:
+    #   - "27017:27017"
+
+  # Backend services have no "ports:" on purpose: they are only reachable inside the
+  # Docker network, through the nginx reverse proxy (frontend container, port 8080).
+
+  # Express.js (Node 22)
+  transport-data-service:
+    build: ./services/transport-data-service
+    restart: unless-stopped
+    environment:
+      MONGO_URI: mongodb://mongo:27017
+      MONGO_DB: transport_db
+      SNCF_API_TOKEN: ${SNCF_API_TOKEN:-}
+      GTFS_CACHE_DIR: /data/gtfs
+    volumes:
+      - gtfs_cache:/data/gtfs
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  # Python + FastAPI
+  journey-service:
+    build: ./services/journey-service
+    restart: unless-stopped
+    environment:
+      TRANSPORT_SERVICE_URL: http://transport-data-service:8001/api/transport
+    depends_on:
+      transport-data-service:
+        condition: service_healthy
+
+  # Java 21 + Spring Boot
+  user-service:
+    build: ./services/user-service
+    restart: unless-stopped
+    environment:
+      SPRING_MONGODB_URI: mongodb://mongo:27017/user_db
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-please-32-chars-min}
+      JWT_EXPIRATION_HOURS: ${JWT_EXPIRATION_HOURS:-24}
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  # nginx: serves the React app AND reverse-proxies every API (the only public port)
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      journey-service:
+        condition: service_healthy
+      user-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  mongo_data:
+  gtfs_cache:
