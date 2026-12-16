@@ -2,9 +2,7 @@ package com.mobimix.users.graphql;
 
 import org.springframework.security.oauth2.jwt.Jwt;
 
-/** Small helper: the user id from the JWT, or an UNAUTHORIZED error. */
 final class CurrentUser {
-
     private CurrentUser() {
     }
 

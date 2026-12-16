@@ -8,13 +8,13 @@ spring:
     uri: ${SPRING_MONGODB_URI:mongodb://localhost:27017/user_db}
   data:
     mongodb:
-      auto-index-creation: true # creates the unique index on users.email
+      auto-index-creation: true
   graphql:
     graphiql:
-      enabled: true # interactive console at http://localhost:4000/graphiql
+      enabled: true
     schema:
       printer:
-        enabled: true # schema at http://localhost:4000/graphql/schema
+        enabled: true
 
 app:
   jwt:

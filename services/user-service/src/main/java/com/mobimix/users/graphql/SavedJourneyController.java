@@ -13,10 +13,8 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Controller;
 
-/** The user's notebook of saved journeys. */
 @Controller
 public class SavedJourneyController {
-
     private static final int MAX_SAVED = 100;
 
     private final SavedJourneyRepository journeys;
@@ -48,7 +46,7 @@ public class SavedJourneyController {
     public boolean deleteSavedJourney(@Argument String id, @AuthenticationPrincipal Jwt jwt) {
         String userId = CurrentUser.id(jwt);
         SavedJourney journey = journeys.findById(id)
-                .filter(j -> j.userId().equals(userId)) // users can only delete their own journeys
+                .filter(j -> j.userId().equals(userId))
                 .orElseThrow(() -> ApiException.notFound("Saved journey not found"));
         journeys.delete(journey);
         return true;

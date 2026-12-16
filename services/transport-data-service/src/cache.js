@@ -1,16 +1,8 @@
-// Simple MongoDB cache with expiration and a stale fallback.
-//
-// Rule:
-//   1. A fresh cached entry exists          -> return it.
-//   2. Otherwise call the external API      -> store and return the result.
-//   3. The API fails but an old entry exists -> return the old entry, flagged as stale.
-//   4. The API fails and nothing is cached   -> throw SourceUnavailable (HTTP 503).
 import { db } from "./db.js";
 import { SourceUnavailable } from "./errors.js";
 
-const STALE_KEEP_S = 7 * 24 * 3600; // how long stale entries are kept after expiring
+const STALE_KEEP_S = 7 * 24 * 3600;
 
-// In-memory status of each external source, shown by /health.
 export const SOURCE_STATUS = {};
 
 export function markOk(source) {
@@ -26,7 +18,6 @@ export function markError(source, error) {
   };
 }
 
-/** Returns { data, stale }. */
 export async function cached(key, source, ttlSeconds, fetchFn) {
   const collection = db.collection("cached_transport_data");
   const doc = await collection.findOne({ _id: key });

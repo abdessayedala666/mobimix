@@ -16,10 +16,8 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Controller;
 
-/** The searches a user made, newest first. Only the last MAX_HISTORY are kept. */
 @Controller
 public class SearchHistoryController {
-
     static final int MAX_HISTORY = 50;
 
     private final SearchEntryRepository history;
@@ -42,7 +40,6 @@ public class SearchHistoryController {
                 place(input.destination()), input.priority(), Math.max(0, input.resultCount()),
                 input.bestTitle(), input.bestDurationMin(), Inputs.checkDetails(input.details()), Instant.now()));
 
-        // keep the history short: drop everything after the newest MAX_HISTORY searches
         List<SearchEntry> all = history.findByUserIdOrderBySearchedAtDesc(userId);
         if (all.size() > MAX_HISTORY) {
             history.deleteAll(all.subList(MAX_HISTORY, all.size()));
@@ -54,7 +51,7 @@ public class SearchHistoryController {
     public boolean deleteSearch(@Argument String id, @AuthenticationPrincipal Jwt jwt) {
         String userId = CurrentUser.id(jwt);
         SearchEntry entry = history.findById(id)
-                .filter(e -> e.userId().equals(userId)) // users can only delete their own searches
+                .filter(e -> e.userId().equals(userId))
                 .orElseThrow(() -> ApiException.notFound("Search not found"));
         history.delete(entry);
         return true;

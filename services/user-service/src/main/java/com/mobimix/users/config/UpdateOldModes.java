@@ -12,14 +12,8 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Component;
 
-/**
- * Accounts and journeys saved by older versions can contain transport modes that no longer exist:
- * BICLOO became BIKESHARE (Voi replaced Bicloo in Nantes) and TRAIN was removed.
- * They are updated once at startup, otherwise these documents could not be read.
- */
 @Component
 public class UpdateOldModes implements ApplicationRunner {
-
     private final MongoTemplate mongo;
 
     public UpdateOldModes(MongoTemplate mongo) {
@@ -31,7 +25,6 @@ public class UpdateOldModes implements ApplicationRunner {
         update("users", "preferences.allowedModes");
         update("saved_journeys", "modes");
 
-        // an account that only allowed trains would have no mode left: back to the default ones
         List<String> all = Preferences.defaults().allowedModes().stream().map(Enum::name).toList();
         mongo.updateMulti(Query.query(Criteria.where("preferences.allowedModes").size(0)),
                 new Update().set("preferences.allowedModes", all), Document.class, "users");

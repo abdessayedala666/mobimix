@@ -1,4 +1,3 @@
-// GraphQL calls to the User Service (proxied under /graphql by Vite or nginx).
 import { frError } from "../fr";
 import type { Preferences, SavedJourney, SearchEntry, User } from "../types";
 
@@ -20,7 +19,7 @@ async function gql<T>(query: string, variables?: Record<string, unknown>, token?
   }
   if (response.status === 401) throw new SessionExpired("Votre session a expiré. Connectez-vous à nouveau.");
   const body = await response.json().catch(() => {
-    throw new Error("Le service des comptes ne répond pas. Réessayez dans un instant."); // e.g. nginx answers 502
+    throw new Error("Le service des comptes ne répond pas. Réessayez dans un instant.");
   });
   if (body.errors?.length) throw new Error(frError(body.errors[0].message));
   return body.data as T;

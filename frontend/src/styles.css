@@ -1,7 +1,3 @@
-/* MobiMix: simple and rounded. White page, ink text, one accent (Loire teal).
-   No cards: content sits on the page, separated by thin lines. Colour is kept for real information
-   (Naolib line colours, modes, badges). Roboto for text, Montserrat for headings. */
-
 :root {
   --bg: #ffffff;
   --fill: #f4f3ef;
@@ -84,8 +80,6 @@ button:disabled {
 .center {
   text-align: center;
 }
-
-/* ------------------------------------------------------------------ layout */
 
 .page {
   max-width: 1040px;
@@ -177,8 +171,6 @@ main {
   margin: 6px 0 0;
   color: var(--ink-2);
 }
-
-/* ------------------------------------------------------------------ controls */
 
 .primary-button {
   display: inline-flex;
@@ -379,8 +371,6 @@ input[type="range"] {
   gap: 10px;
   margin-top: 22px;
 }
-
-/* ------------------------------------------------------------------ home */
 
 .home {
   max-width: 860px;
@@ -625,8 +615,6 @@ input[type="range"] {
   font-size: 13.5px;
 }
 
-/* ------------------------------------------------------------------ results */
-
 .results-head {
   display: flex;
   align-items: center;
@@ -790,8 +778,6 @@ input[type="range"] {
   border: 1.5px solid currentColor;
   background: var(--bg);
 }
-
-/* ------------------------------------------------------------------ drawer */
 
 .backdrop {
   position: fixed;
@@ -1032,8 +1018,6 @@ input[type="range"] {
   border: 1px dashed var(--line-2);
 }
 
-/* ------------------------------------------------------------------ account and saved */
-
 .form {
   display: flex;
   flex-direction: column;
@@ -1119,8 +1103,6 @@ input[type="range"] {
   font-size: 13px;
   color: var(--muted);
 }
-
-/* ------------------------------------------------------------------ history */
 
 .recent {
   max-width: 860px;
@@ -1217,8 +1199,6 @@ input[type="range"] {
   margin-left: 12px;
   font-size: 13.5px;
 }
-
-/* ------------------------------------------------------------------ small screens */
 
 @media (max-width: 760px) {
   .page {

@@ -1,4 +1,3 @@
-// Shared e-bike stations (Voi, real-time) and secure bike parks (véloparcs).
 import { Router } from "express";
 import { cached } from "../cache.js";
 import * as gbfs from "../clients/gbfs.js";
@@ -9,7 +8,6 @@ import { haversineM, nearQuery, placeOut } from "../geo.js";
 
 export const router = Router();
 
-/** The feed only gives codes (NAN_ILE_035): name a station after the closest Naolib stop. */
 function stationName(station, stops) {
   let best = null;
   for (const stop of stops) {
@@ -44,7 +42,6 @@ router.get("/bike/stations", async (req, res) => {
     stale: info.stale || status.stale,
     realtime: !status.stale,
     last_updated: status.data.last_updated,
-    // minutes since the most recent station report: a large value means the feed is frozen
     newest_report_age_min: newest ? Math.round((Date.now() / 1000 - newest) / 60) : null,
     renting_stations_total: all.filter((s) => s.is_renting).length,
     results,

@@ -1,12 +1,3 @@
-"""Journey planning, step by step:
-
-1. Collect the data we need (network, bike stations, bike parks, carpool areas).
-2. Build candidate journeys from a fixed list of patterns (walk, bike, shared e-bike, transit,
-   bike + transit, carpool).
-3. Compute timeline, cost, CO2 and comfort with estimated street distances.
-4. Keep the best candidates and ask IGN for their real walking / cycling / car routes.
-5. Recompute, score, assign badges, return up to 6 journeys.
-"""
 import asyncio
 import logging
 from datetime import datetime, timedelta, timezone
@@ -50,11 +41,9 @@ class Planner:
         )
         candidates = [c for group in groups for c in group]
 
-        # first pass with estimated street distances
         evaluated = [j for c in candidates if (j := self._evaluate(c, depart, fares, co2))]
         shortlist = scoring.select(evaluated, prefs["priority"])[: F.MAX_RESULTS + 2]
 
-        # second pass with real IGN routes for the shortlisted journeys
         await self._refine_with_ign(shortlist, warnings)
         shortlist = [c for c in shortlist if self._walkable(c, prefs["max_walk_m"])]
         final = [j for c in shortlist if (j := self._evaluate(c, depart, fares, co2))]
@@ -64,7 +53,6 @@ class Planner:
             warnings.append("No journey found with these preferences. Try allowing more modes or a longer walk.")
         return journeys, sorted(set(warnings), key=warnings.index)
 
-    # ------------------------------------------------------------------ evaluate
     @staticmethod
     def _evaluate(candidate: dict, depart: datetime, fares: dict, co2: dict) -> dict | None:
         segments = candidate["segments"]
@@ -79,16 +67,13 @@ class Planner:
 
     @staticmethod
     def _walkable(candidate: dict, max_walk_m: int) -> bool:
-        """After IGN refinement a short-looking walk can turn out long, typically when the
-        stop is on the other bank of the Loire. Such journeys are dropped."""
         segments = candidate["segments"]
-        if len(segments) == 1:  # a walk-only journey has its own distance limit
+        if len(segments) == 1:
             return True
         return not any(
             s["mode"] == "WALK" and s["source"] == "ign" and s["distance_m"] > max_walk_m * 1.6 for s in segments
         )
 
-    # ------------------------------------------------------------ candidates
     async def _simple(self, ctx) -> list[dict]:
         o, d, prefs, allowed = ctx["origin"], ctx["destination"], ctx["prefs"], ctx["allowed"]
         est = street_estimate_m(o, d)
@@ -128,7 +113,7 @@ class Planner:
             return []
 
         soon = ctx["depart"] - datetime.now(timezone.utc) < timedelta(hours=1)
-        if soon:  # live availability only matters for a departure within the next hour
+        if soon:
             starts = [s for s in near_o["results"] if s.get("is_renting") and s.get("bikes_available", 0) > 0]
             ends = [s for s in near_d["results"] if s.get("is_returning")]
         else:
@@ -148,7 +133,6 @@ class Planner:
         return [{"segments": [s for s in segments if s["distance_m"] >= 30 or s["mode"] != "WALK"]}]
 
     async def _park_and_ride(self, ctx) -> list[dict]:
-        """Ride your own bike to a secure bike park, then take a direct bus/tram/boat."""
         index, prefs, o, d = ctx["index"], ctx["prefs"], ctx["origin"], ctx["destination"]
         modes = ctx["allowed"] & set(F.TRANSIT_MODES)
         if index is None or not modes or "BIKE" not in ctx["allowed"] or not prefs["has_own_bike"]:
@@ -160,7 +144,7 @@ class Planner:
         except TransportError:
             return []
         parks = [p for p in parks if p["distance_m"] >= F.PARK_RIDE_MIN_M and distance(p, d) < ctx["straight"]]
-        parks.sort(key=lambda p: distance(p, d))  # bike parks in the direction of the destination first
+        parks.sort(key=lambda p: distance(p, d))
 
         found = []
         for park in parks[:6]:
@@ -188,7 +172,6 @@ class Planner:
             return [{"segments": [s for s in segments if s["distance_m"] >= 30]}]
         return [{"segments": [legs.carpool(o, d)], "base_notes": ["Pickup at your start point (no carpool area nearby)"]}]
 
-    # ------------------------------------------------------------ IGN refinement
     async def _refine_with_ign(self, journeys: list[dict], warnings: list[str]) -> None:
         jobs: dict[tuple, list[dict]] = {}
         for j in journeys:
@@ -221,7 +204,7 @@ class Planner:
                 elif s["mode"] in ("BIKE", "BIKESHARE"):
                     speed = F.EBIKE_M_PER_MIN if s["mode"] == "BIKESHARE" else F.BIKE_M_PER_MIN
                     s["duration_min"] = route["distance_m"] / speed + extra
-                else:  # CARPOOL: IGN car route
+                else:
                     s["duration_min"] = route["duration_s"] / 60 + extra
                 s["source"] = "ign"
         if failed:

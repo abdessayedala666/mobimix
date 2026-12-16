@@ -1,5 +1,3 @@
-// Search history: kept in the user's account (User Service, GraphQL) when logged in,
-// otherwise on this device (localStorage), the same way as the search options.
 import * as users from "./api/users";
 import type { Journey, SearchEntry, SearchResponse } from "./types";
 
@@ -19,7 +17,7 @@ function writeDevice(list: SearchEntry[]): void {
 }
 
 function summarize(result: SearchResponse): Omit<SearchEntry, "id" | "searchedAt"> {
-  const best = result.journeys[0]; // journeys come sorted by score
+  const best = result.journeys[0];
   return {
     origin: { label: result.origin.label ?? "Start", lat: result.origin.lat, lon: result.origin.lon },
     destination: { label: result.destination.label ?? "Destination", lat: result.destination.lat, lon: result.destination.lon },
@@ -57,7 +55,6 @@ export async function clearHistory(token: string | null): Promise<void> {
   else localStorage.removeItem(DEVICE_KEY);
 }
 
-/** The stored journey with all its steps, or null when the entry is too old to have them. */
 export function parseDetails(details?: string | null): Journey | null {
   if (!details) return null;
   try {
@@ -68,7 +65,6 @@ export function parseDetails(details?: string | null): Journey | null {
   }
 }
 
-/** The newest searches, one per route (same start and destination shown once). */
 export function recentRoutes(list: SearchEntry[], count: number): SearchEntry[] {
   const seen = new Set<string>();
   return list

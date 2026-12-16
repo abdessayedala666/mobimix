@@ -570,7 +570,7 @@
       "metaSortKey": 29,
       "settingSendCookies": true,
       "settingStoreCookies": true,
-      "afterResponseScript": "// Keeps the token, so \"me\", \"saveJourney\"... work without copying it\nconst body = insomnia.response.json();\nconst token = body.data && body.data.register && body.data.register.token;\nif (token) {\n  insomnia.environment.set(\"token\", token);\n}\n"
+      "afterResponseScript": "const body = insomnia.response.json();\nconst token = body.data && body.data.register && body.data.register.token;\nif (token) {\n  insomnia.environment.set(\"token\", token);\n}\n"
     },
     {
       "_id": "req_30",
@@ -595,7 +595,7 @@
       "metaSortKey": 30,
       "settingSendCookies": true,
       "settingStoreCookies": true,
-      "afterResponseScript": "// Keeps the token, so \"me\", \"saveJourney\"... work without copying it\nconst body = insomnia.response.json();\nconst token = body.data && body.data.login && body.data.login.token;\nif (token) {\n  insomnia.environment.set(\"token\", token);\n}\n"
+      "afterResponseScript": "const body = insomnia.response.json();\nconst token = body.data && body.data.login && body.data.login.token;\nif (token) {\n  insomnia.environment.set(\"token\", token);\n}\n"
     },
     {
       "_id": "req_31",

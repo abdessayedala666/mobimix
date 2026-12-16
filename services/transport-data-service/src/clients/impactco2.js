@@ -1,17 +1,14 @@
-// ADEME Impact CO2 API: emission factors per passenger-km (no API key needed).
-// https://impactco2.fr/  (values in kg CO2e per km, converted here to g/km)
 import { config } from "../config.js";
 import { getJson } from "./http.js";
 
-// Impact CO2 transport ids -> MobiMix modes
 const ID_TO_MODES = {
-  30: ["WALK"], // Marche
-  7: ["BIKE"], // Vélo mécanique
-  8: ["BIKESHARE"], // Vélo à assistance électrique
-  9: ["BUS"], // Bus thermique
-  10: ["TRAM"], // Tramway
-  22: ["CARPOOL"], // Covoiturage thermique (2 personnes)
-  4: ["CAR"], // Voiture thermique
+  30: ["WALK"],
+  7: ["BIKE"],
+  8: ["BIKESHARE"],
+  9: ["BUS"],
+  10: ["TRAM"],
+  22: ["CARPOOL"],
+  4: ["CAR"],
 };
 
 export async function emissionFactors() {

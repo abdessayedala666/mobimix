@@ -1,4 +1,3 @@
-// HTTP helpers for all external API calls (Node's built-in fetch).
 import { config } from "../config.js";
 
 const USER_AGENT = "MobiMix-student-project/1.0";
@@ -12,7 +11,6 @@ export function withParams(url, params = {}) {
   return u;
 }
 
-/** GET that retries once on network errors, rate limiting (429) and 5xx answers. */
 export async function fetchWithRetry(url, { params, headers = {}, retries = 1, timeoutMs = config.httpTimeoutMs } = {}) {
   const target = withParams(url, params);
   let response;
@@ -31,7 +29,6 @@ export async function fetchWithRetry(url, { params, headers = {}, retries = 1, t
   return response;
 }
 
-/** GET + JSON, throwing on any non-2xx answer. */
 export async function getJson(url, options) {
   const response = await fetchWithRetry(url, options);
   if (!response.ok) throw new Error(`HTTP ${response.status} from ${new URL(url).host}`);

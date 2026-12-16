@@ -20,20 +20,11 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
-/**
- * Security setup, using only standard Spring Security features:
- * - passwords hashed with BCrypt,
- * - stateless JWT (HS256) read from the "Authorization: Bearer ..." header.
- *
- * Every HTTP request is allowed to reach /graphql (login and register must work
- * without a token); each resolver decides whether it needs a logged-in user.
- */
 @Configuration
 public class SecurityConfig {
-
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http.csrf(csrf -> csrf.disable()) // no cookies, so no CSRF risk
+        http.csrf(csrf -> csrf.disable())
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
             .oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults()));

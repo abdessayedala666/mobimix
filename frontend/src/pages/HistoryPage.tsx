@@ -1,4 +1,3 @@
-// Every search the user made: from the account when logged in, otherwise from this device.
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";

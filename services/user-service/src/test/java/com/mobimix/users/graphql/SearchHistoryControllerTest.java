@@ -22,9 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.graphql.execution.ErrorType;
 import org.springframework.security.oauth2.jwt.Jwt;
 
-/** Unit tests with a mocked repository (no Spring context, no MongoDB). */
 class SearchHistoryControllerTest {
-
     private final SearchEntryRepository repo = mock(SearchEntryRepository.class);
     private final SearchHistoryController controller = new SearchHistoryController(repo);
 
@@ -50,7 +48,7 @@ class SearchHistoryControllerTest {
         SearchEntry saved = controller.recordSearch(input("  Gare de Nantes "), jwtFor("u1"));
 
         assertEquals("u1", saved.userId());
-        assertEquals("Gare de Nantes", saved.origin().label()); // label is trimmed
+        assertEquals("Gare de Nantes", saved.origin().label());
         assertEquals(Priority.GREENEST, saved.priority());
         assertEquals("{\"title\":\"Tram 1 + Navibus N1\"}", saved.details());
         verify(repo, never()).deleteAll(any());

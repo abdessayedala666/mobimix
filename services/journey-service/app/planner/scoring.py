@@ -1,12 +1,5 @@
-"""Scores and badges.
-
-score = 100 x (1 - sum(weight_k x normalized_k))
-where normalized_k is 0 for the best journey and 1 for the worst one on criterion k
-(time, cost, CO2, comfort), and the weights depend on the user's priority.
-"""
 from app.planner.factors import MAX_RESULTS, PRIORITY_WEIGHTS
 
-# lower is better for every criterion (comfort is negated)
 CRITERIA = {
     "time": lambda j: j["summary"]["duration_min"],
     "cost": lambda j: j["summary"]["cost_eur"],
@@ -16,7 +9,6 @@ CRITERIA = {
 
 
 def signature(journey: dict) -> tuple:
-    """Two journeys with the same sequence of vehicles/lines are considered duplicates."""
     key = tuple((s["mode"], (s.get("line") or {}).get("name")) for s in journey["segments"] if s["mode"] != "WALK")
     return key or (("WALK", None),)
 
@@ -50,7 +42,7 @@ def assign_badges(journeys: list[dict]) -> None:
         j["badges"] = []
     if not journeys:
         return
-    s = lambda j: j["summary"]  # noqa: E731
+    s = lambda j: j["summary"]
     picks = {
         "FASTEST": min(journeys, key=lambda j: s(j)["duration_min"]),
         "CHEAPEST": min(journeys, key=lambda j: (s(j)["cost_eur"], s(j)["duration_min"])),
@@ -59,14 +51,13 @@ def assign_badges(journeys: list[dict]) -> None:
         "BEST_BALANCE": max(journeys, key=lambda j: j["score"]),
     }
     transfers = [s(j)["transfers"] for j in journeys]
-    if min(transfers) < max(transfers):  # only meaningful when journeys differ
+    if min(transfers) < max(transfers):
         picks["FEWEST_TRANSFERS"] = min(journeys, key=lambda j: (s(j)["transfers"], s(j)["duration_min"]))
     for badge, journey in picks.items():
         journey["badges"].append(badge)
 
 
 def select(journeys: list[dict], priority: str) -> list[dict]:
-    """Deduplicate, score, badge, and keep the most interesting journeys."""
     journeys = dedupe(journeys)
     if not journeys:
         return []

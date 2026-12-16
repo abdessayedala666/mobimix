@@ -2,9 +2,7 @@ package com.mobimix.users.graphql;
 
 import org.springframework.graphql.execution.ErrorType;
 
-/** A business error returned to the client as a GraphQL error with a clear type. */
 public class ApiException extends RuntimeException {
-
     private final ErrorType type;
 
     public ApiException(ErrorType type, String message) {

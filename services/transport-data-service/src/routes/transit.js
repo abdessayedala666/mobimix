@@ -1,4 +1,3 @@
-// Public transport (Naolib tram, bus, Navibus boats) from the imported GTFS.
 import { Router } from "express";
 import { db } from "../db.js";
 import { HttpError, numberParam, stringParam } from "../errors.js";
@@ -45,7 +44,6 @@ router.get("/stops", async (req, res) => {
   res.json({ source: SOURCE, stale: false, results: docs.map((d) => placeOut(d, lat, lon)) });
 });
 
-/** The compact network used by the Journey Service (kept in its memory). */
 router.get("/network", async (_req, res) => {
   await requireNetwork();
   const status = (await db.collection("import_status").findOne({ _id: "gtfs" })) ?? {};
@@ -68,6 +66,6 @@ router.get("/network", async (_req, res) => {
 
 router.post("/admin/import-gtfs", (_req, res) => {
   if (IMPORT_STATE.gtfs === "importing") return res.status(202).json({ status: "already importing" });
-  importGtfs(true); // runs in the background
+  importGtfs(true);
   res.status(202).json({ status: "import started" });
 });

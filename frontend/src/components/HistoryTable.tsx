@@ -1,4 +1,3 @@
-// Table of past searches, used for "Recent searches" on the home page and on the History page.
 import { PRIORITY_META, duration, when } from "../format";
 import { frTitle } from "../fr";
 import type { SearchEntry } from "../types";

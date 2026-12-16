@@ -25,7 +25,6 @@ export function SearchPage() {
   const [destination, setDestination] = useState<Point | null>(null);
   const [leave, setLeave] = useState<"now" | "at">("now");
   const [when, setWhen] = useState(localNow);
-  // The search options are the user's preferences: remembered on the device, and in the account when logged in.
   const [draft, setDraft] = useState<Preferences>(prefs);
   const [showOptions, setShowOptions] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -37,7 +36,6 @@ export function SearchPage() {
 
   useEffect(() => setDraft(prefs), [prefs]);
 
-  // last three routes searched (account when logged in, otherwise this device)
   useEffect(() => {
     if (!ready) return;
     loadHistory(token, 15)
@@ -45,13 +43,11 @@ export function SearchPage() {
       .catch(() => setRecent([]));
   }, [token, ready]);
 
-  // "Search again" from the History page arrives here with the two places
   useEffect(() => {
     const rerun = (location.state as { rerun?: { origin: Point; destination: Point } } | null)?.rerun;
     if (!rerun || !ready || rerunDone.current) return;
     rerunDone.current = true;
     repeat(rerun.origin, rerun.destination);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.state, ready]);
 
   function repeat(from: Point, to: Point) {
@@ -79,7 +75,7 @@ export function SearchPage() {
       const departure = leave === "at" ? new Date(when).toISOString() : null;
       const result = await searchJourneys(from, to, departure, draft);
       rememberSearch(result);
-      await addToHistory(token, result).catch(() => undefined); // a history failure never blocks the search
+      await addToHistory(token, result).catch(() => undefined);
       navigate(`/results/${result.search_id}`);
     } catch (err) {
       setError((err as Error).message);

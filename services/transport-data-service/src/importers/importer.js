@@ -1,6 +1,3 @@
-// Import static datasets into MongoDB: GTFS network, bike parks and carpool areas.
-// Runs in the background at startup. If an import fails but older data exists in
-// MongoDB, the service keeps working with the older data.
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { markError, markOk } from "../cache.js";
@@ -9,7 +6,6 @@ import { config } from "../config.js";
 import { db } from "../db.js";
 import { parseGtfs } from "./gtfsParser.js";
 
-// Shown by /health
 export const IMPORT_STATE = { gtfs: "pending", places: "pending", gtfs_detail: null };
 
 async function replaceCollection(name, docs) {
@@ -72,7 +68,6 @@ function point(record) {
   return { type: "Point", coordinates: [geo.lon, geo.lat] };
 }
 
-/** Bike parks (véloparcs) and carpool areas, refreshed weekly. */
 export async function importPlaces(force = false) {
   IMPORT_STATE.places = "importing";
   try {
@@ -82,7 +77,7 @@ export async function importPlaces(force = false) {
       return;
     }
 
-    const docs = new Map(); // keyed by _id: the source datasets contain duplicate ids
+    const docs = new Map();
     for (const r of await nantes.fetchAllRecords(config.datasets.bikeParks)) {
       const location = point(r);
       if (!location) continue;

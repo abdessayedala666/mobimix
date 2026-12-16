@@ -1,4 +1,3 @@
-// Small display helpers shared by the components.
 import type { Mode } from "./types";
 
 export const MODE_META: Record<Mode, { label: string; color: string }> = {
@@ -57,7 +56,6 @@ export const SOURCE_LABEL: Record<string, string> = {
   estimate: "estimation",
 };
 
-/** "Aujourd'hui, 08:30", "Hier, 18:02" ou "13 déc., 08:30". */
 export function when(iso: string): string {
   const d = new Date(iso);
   const hour = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });

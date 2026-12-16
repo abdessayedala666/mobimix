@@ -1,5 +1,3 @@
-// Carpool meeting points. There is no public real-time carpool offer API in France,
-// so MobiMix only uses meeting places; the carpool trip itself is estimated.
 import { Router } from "express";
 import { db } from "../db.js";
 import { numberParam } from "../errors.js";

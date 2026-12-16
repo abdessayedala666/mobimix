@@ -1,5 +1,3 @@
-// Transportation Data Service (Express.js): the only service that talks to external
-// transport APIs (Nantes Métropole Open Data, Voi GBFS, IGN, ADEME Impact CO2).
 import express from "express";
 import { config } from "./config.js";
 import { client, ensureIndexes } from "./db.js";
@@ -16,7 +14,6 @@ const app = express();
 app.disable("x-powered-by");
 app.use(express.json());
 
-// minimal request log (health checks are skipped to keep the log readable)
 app.use((req, res, next) => {
   const started = Date.now();
   res.on("finish", () => {
@@ -49,7 +46,6 @@ for (const router of [health, geo, transit, bike, carpool, reference]) {
 
 app.use((_req, _res, next) => next(new HttpError(404, "NOT_FOUND", "Unknown endpoint, see GET /api/transport")));
 
-// Express 5 forwards errors thrown in async handlers to this middleware.
 app.use((err, _req, res, _next) => {
   if (err instanceof HttpError) {
     return res.status(err.status).json({ detail: { code: err.code, message: err.message, ...err.extra } });
@@ -61,7 +57,7 @@ app.use((err, _req, res, _next) => {
 ensureIndexes().catch((err) => console.error("could not create indexes (is MongoDB up?)", err.message));
 const server = app.listen(config.port, () => {
   console.log(`transport-data-service listening on :${config.port}`);
-  runStartupImports(); // don't block startup on downloads
+  runStartupImports();
 });
 
 for (const signal of ["SIGTERM", "SIGINT"]) {

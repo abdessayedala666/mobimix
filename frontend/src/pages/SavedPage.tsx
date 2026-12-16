@@ -1,4 +1,3 @@
-// Journeys the user saved (User Service, GraphQL).
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { deleteSavedJourney, savedJourneys } from "../api/users";
@@ -19,7 +18,6 @@ export function SavedPage() {
   const close = useCallback(() => setOpened(null), []);
   const navigate = useNavigate();
 
-  /** Start and end of a saved journey, with their positions. */
   async function places(j: SavedJourney): Promise<[Point, Point]> {
     const segments = parseDetails(j.details)?.segments;
     if (!segments) return Promise.all([locate(j.originLabel, token), locate(j.destinationLabel, token)]);
@@ -31,7 +29,6 @@ export function SavedPage() {
     ];
   }
 
-  // A new search for the same places, leaving now. The saved journey stays as it is.
   async function searchAgain(j: SavedJourney) {
     const [origin, destination] = await places(j);
     navigate("/", { state: { rerun: { origin, destination } } });

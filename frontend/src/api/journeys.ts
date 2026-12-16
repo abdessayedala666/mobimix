@@ -1,4 +1,3 @@
-// REST calls to the Journey Service (proxied under /api/journeys by Vite or nginx).
 import { frError } from "../fr";
 import type { GeocodeResult, Point, Preferences, Scoring, SearchResponse } from "../types";
 
@@ -52,15 +51,12 @@ export function searchJourneys(
   });
 }
 
-// The journey service does not store searches: the result is kept in this browser tab
-// (sessionStorage), so the results page survives a refresh or the back button.
 const searchKey = (id: string) => `mobimix.search.${id}`;
 
 export function rememberSearch(result: SearchResponse): void {
   try {
     sessionStorage.setItem(searchKey(result.search_id), JSON.stringify(result));
   } catch {
-    // storage full or disabled: the results page will simply ask for a new search
   }
 }
 

@@ -1,5 +1,3 @@
-// Nantes Métropole Open Data (Opendatasoft Explore API v2.1, no API key needed).
-// Portal: https://data.nantesmetropole.fr/explore/
 import { createWriteStream } from "node:fs";
 import { mkdir, rename } from "node:fs/promises";
 import { dirname } from "node:path";
@@ -8,7 +6,6 @@ import { pipeline } from "node:stream/promises";
 import { config } from "../config.js";
 import { fetchWithRetry, getJson } from "./http.js";
 
-/** Read every record of a dataset (the API returns at most 100 per page). */
 export async function fetchAllRecords(dataset, pageSize = 100, maxRecords = 2000) {
   const records = [];
   for (let offset = 0; offset < maxRecords; offset += pageSize) {
@@ -22,7 +19,6 @@ export async function fetchAllRecords(dataset, pageSize = 100, maxRecords = 2000
   return records;
 }
 
-/** The GTFS dataset has one record pointing to the current zip file. */
 export async function gtfsFileInfo() {
   const data = await getJson(`${config.nantesApiBase}/${config.datasets.gtfs}/records`, { params: { limit: 1 } });
   const record = data.results[0];

@@ -1,4 +1,3 @@
-// Reference data used for cost and CO2 calculations.
 import { Router } from "express";
 import { cached } from "../cache.js";
 import * as impactco2 from "../clients/impactco2.js";
@@ -14,8 +13,8 @@ router.get("/fares", async (_req, res) => {
   res.json({
     source: "nantes_open_data:gtfs + gbfs",
     stale,
-    naolib_ticket: status.default_fare ?? null, // from GTFS fare_attributes.txt
-    bikeshare: data, // unlock fee + price per minute, from the operator's GBFS feed
+    naolib_ticket: status.default_fare ?? null,
+    bikeshare: data,
   });
 });
 

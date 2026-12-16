@@ -1,7 +1,3 @@
-# MobiMix User Service - GraphQL API
-# Endpoint: POST /graphql   Console: /graphiql
-# Authenticated operations need the header:  Authorization: Bearer <token>
-
 enum Priority {
   BALANCED
   FASTEST

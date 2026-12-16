@@ -16,7 +16,6 @@ PARIS = ZoneInfo("Europe/Paris")
 
 @router.get("/health")
 async def health(request: Request):
-    """The service is stateless (no database): it is up as long as it answers."""
     try:
         transport = (await request.app.state.client.health()).get("status")
     except TransportError as exc:
@@ -26,7 +25,6 @@ async def health(request: Request):
 
 @router.get("/geocode")
 async def geocode(request: Request, q: str = Query(..., min_length=2), limit: int = Query(5, ge=1, le=10)):
-    """Proxy to the Transportation Data Service so the frontend talks to a single REST API."""
     try:
         return await request.app.state.client.geocode(q, limit)
     except TransportError as exc:
@@ -35,7 +33,6 @@ async def geocode(request: Request, q: str = Query(..., min_length=2), limit: in
 
 @router.get("/scoring")
 async def scoring_rules(request: Request):
-    """Everything used to compute journeys, for transparency."""
     client = request.app.state.client
     (fares, fares_live), (co2, co2_live) = await client.fares(), await client.co2_factors()
     return {
@@ -60,7 +57,7 @@ async def search(request: Request, body: SearchRequest):
     depart = body.departure_time or datetime.now(PARIS)
     if depart.tzinfo is None:
         depart = depart.replace(tzinfo=PARIS)
-    depart = depart.astimezone(PARIS)  # timetables are in local time
+    depart = depart.astimezone(PARIS)
 
     origin = body.origin.model_dump()
     destination = body.destination.model_dump()

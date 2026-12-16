@@ -1,4 +1,3 @@
-"""Journey Service: builds, measures and scores multimodal journeys (REST API)."""
 import logging
 from contextlib import asynccontextmanager
 

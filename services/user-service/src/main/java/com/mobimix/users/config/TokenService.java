@@ -12,10 +12,8 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 
-/** Issues signed JWTs. The user id is stored in the standard "sub" claim. */
 @Service
 public class TokenService {
-
     private final JwtEncoder encoder;
     private final long expirationHours;
 

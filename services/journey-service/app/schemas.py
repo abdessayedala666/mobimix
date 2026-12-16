@@ -1,4 +1,3 @@
-"""API contract of the Journey Service (also shown in the OpenAPI docs at /api/journeys/docs)."""
 from datetime import datetime
 from typing import Literal
 
@@ -11,7 +10,6 @@ ALL_MODES: list[Mode] = ["WALK", "BIKE", "BIKESHARE", "BUS", "TRAM", "BOAT", "CA
 
 class Point(BaseModel):
     label: str | None = None
-    # roughly Loire-Atlantique: the project covers Nantes and its surroundings
     lat: float = Field(ge=46.8, le=47.9)
     lon: float = Field(ge=-2.7, le=-0.9)
 

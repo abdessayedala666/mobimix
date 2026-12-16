@@ -6,16 +6,13 @@ import com.mobimix.users.user.Priority;
 import com.mobimix.users.user.TransportMode;
 import com.mobimix.users.user.User;
 
-/** GraphQL input and payload types (field names match schema.graphqls). */
 public final class Inputs {
-
     private Inputs() {
     }
 
     public record AuthPayload(String token, User user) {
     }
 
-    /** Every field is optional: only the provided ones are changed. */
     public record PreferencesInput(Priority priority, List<TransportMode> allowedModes, Integer maxWalkMeters,
                                    Boolean hasOwnBike) {
     }
@@ -34,7 +31,6 @@ public final class Inputs {
 
     private static final int MAX_DETAILS = 50_000;
 
-    /** Full journeys are a few KB of JSON: refuse anything abnormally large. */
     static String checkDetails(String details) {
         if (details != null && details.length() > MAX_DETAILS) {
             throw ApiException.badRequest("Journey details are too large");

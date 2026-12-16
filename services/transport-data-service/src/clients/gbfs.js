@@ -1,5 +1,3 @@
-// Shared e-bikes of Nantes (operator: Voi), read from its public GBFS feed. No API key needed.
-// GBFS is the standard format for bike-share data: another operator only means another URL.
 import { config } from "../config.js";
 import { getJson } from "./http.js";
 
@@ -7,14 +5,13 @@ export async function stationInformation() {
   const data = await getJson(`${config.gbfsBase}/station_information.json`);
   return data.data.stations.map((s) => ({
     id: s.station_id,
-    code: s.name, // e.g. "NAN_ILE_035"
+    code: s.name,
     lat: s.lat,
     lon: s.lon,
     capacity: s.capacity ?? null,
   }));
 }
 
-/** Number of bikes at a station. The feed can also list scooters, which we ignore. */
 export function countBikes(station) {
   const types = station.vehicle_types_available;
   if (!types) return station.num_bikes_available ?? 0;
@@ -35,7 +32,6 @@ export async function stationStatus() {
   return { last_updated: data.last_updated ?? null, stations };
 }
 
-/** Pay-as-you-go price of a bike: unlock fee + price per minute. */
 export function parseBikePlan(plans) {
   const plan = plans.find((p) => p.plan_id.includes("bike"));
   const perMin = plan?.per_min_pricing?.[0];

@@ -109,7 +109,7 @@ export interface SavedJourney {
   co2Grams: number;
   transfers: number;
   journeyRef?: string | null;
-  details?: string | null; // the full Journey as JSON
+  details?: string | null;
   createdAt: string;
 }
 
@@ -119,7 +119,6 @@ export interface HistoryPlace {
   lon: number;
 }
 
-/** One search in the user's history (User Service, or this device when logged out). */
 export interface SearchEntry {
   id: string;
   origin: HistoryPlace;
@@ -128,7 +127,7 @@ export interface SearchEntry {
   resultCount: number;
   bestTitle: string | null;
   bestDurationMin: number | null;
-  details?: string | null; // the best Journey found, as JSON
+  details?: string | null;
   searchedAt: string;
 }
 

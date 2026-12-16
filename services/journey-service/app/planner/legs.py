@@ -1,10 +1,3 @@
-"""Build journey segments.
-
-A segment is a plain dict. Keys starting with "_" are internal and removed from the API output:
-  _ign        profile to ask IGN for the real street route ("pedestrian" / "car")
-  _extra_min  fixed minutes added to the moving time (locking a bike, pickup...)
-  _fare_eur / _fare_validity_s   ticket information for public transport
-"""
 from datetime import datetime
 
 from app.planner import factors as F
@@ -53,15 +46,12 @@ def _stop_place(index: NetworkIndex, stop_id: str) -> dict:
 
 
 def _pier_walk(segment: dict) -> dict:
-    """Ferry piers are not connected in IGN's pedestrian graph (routes snap to the wrong
-    side of the pier), so walks to/from a Navibus pier keep the straight-line estimate."""
     segment["_ign"] = None
     segment["note"] = "Estimated walk (ferry piers are not mapped for pedestrians in IGN data)"
     return segment
 
 
 def transit(index: NetworkIndex, option: TransitOption, origin: dict, destination: dict) -> list[dict]:
-    """Turn a TransitOption into walk / ride / walk segments."""
     segments = []
     modes = [index.patterns[leg.pattern]["mode"] for leg in option.legs]
     first_stop, walk_in = option.walk_in
@@ -98,7 +88,6 @@ def transit(index: NetworkIndex, option: TransitOption, origin: dict, destinatio
 
 
 def public(segment: dict) -> dict:
-    """Segment as returned by the API (internal keys removed, values rounded)."""
     out = {k: v for k, v in segment.items() if not k.startswith("_")}
     out["duration_min"] = round(segment["duration_min"])
     out["wait_min"] = round(segment["wait_min"])

@@ -24,7 +24,6 @@ function sortJourneys(journeys: Journey[], sort: Sort): Journey[] {
   return [...journeys].sort((a, b) => value(a) - value(b) || a.summary.duration_min - b.summary.duration_min);
 }
 
-/** One line telling where the journey really starts: "6 min à pied, puis Tram 1 à l'arrêt Gare Sud, 14:05". */
 function boarding(j: Journey): string {
   const i = j.segments.findIndex((s) => s.mode !== "WALK");
   if (i < 0) return `${distance(j.summary.walk_m)} à pied`;

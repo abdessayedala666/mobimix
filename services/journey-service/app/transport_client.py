@@ -1,5 +1,3 @@
-"""HTTP client for the Transportation Data Service (the Journey Service never calls
-external APIs directly)."""
 import asyncio
 import logging
 import time
@@ -45,7 +43,6 @@ class TransportClient:
             raise TransportError(code, message)
         return resp.json()
 
-    # ---- network (kept in memory, refreshed every hour) -------------------------
     async def network_index(self) -> NetworkIndex | None:
         fresh = time.monotonic() - self._index_loaded_at < settings.network_refresh_s
         if self._index is not None and fresh:
@@ -59,10 +56,9 @@ class TransportClient:
                 self._index_loaded_at = time.monotonic()
                 log.info("network loaded: %s stops, %s patterns", len(data["stops"]), len(data["patterns"]))
             except TransportError as exc:
-                log.warning("network unavailable: %s", exc)  # keep the previous index if any
+                log.warning("network unavailable: %s", exc)
         return self._index
 
-    # ---- reference data with fallbacks -----------------------------------------
     async def _reference_data(self, path: str, fallback: dict) -> tuple[dict, bool]:
         cached = self._reference.get(path)
         if cached and time.monotonic() - cached[0] < 3600:
@@ -86,7 +82,6 @@ class TransportClient:
         data, ok = await self._reference_data("/co2-factors", {"g_co2e_per_km": F.DEFAULT_CO2})
         return {**F.DEFAULT_CO2, **data.get("g_co2e_per_km", {})}, ok
 
-    # ---- simple pass-through calls ----------------------------------------------
     async def health(self) -> dict:
         return await self._get("/health")
 

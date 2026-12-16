@@ -1,4 +1,3 @@
-// Detailed step list drawn like a vertical line diagram.
 import type { Journey } from "../types";
 import { MODE_META, SOURCE_LABEL, distance, euros, time } from "../format";
 import { frMessage, frPlace } from "../fr";

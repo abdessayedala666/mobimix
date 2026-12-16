@@ -1,4 +1,3 @@
-// Geocoding and street routing (IGN Géoplateforme).
 import { Router } from "express";
 import { cached } from "../cache.js";
 import * as ign from "../clients/ign.js";
@@ -19,7 +18,6 @@ router.get("/route", async (req, res) => {
   const start = lonLatParam(req.query, "from");
   const end = lonLatParam(req.query, "to");
   const profile = stringParam(req.query, "profile", { allowed: ["pedestrian", "car"], fallback: "pedestrian" });
-  // round to ~10 m so nearby requests share the same cache entry
   const r = (n) => n.toFixed(4);
   const key = `ign:route:${profile}:${r(start[0])},${r(start[1])}:${r(end[0])},${r(end[1])}`;
   const { data, stale } = await cached(key, "ign", config.ttl.route, () => ign.route(start, end, profile));

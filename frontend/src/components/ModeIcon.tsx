@@ -1,4 +1,3 @@
-// Hand-drawn pictograms for each mode (simple strokes, like transit signage).
 import type { JSX } from "react";
 import type { Mode, Segment } from "../types";
 import { MODE_META } from "../format";
@@ -75,7 +74,6 @@ export function ModeGlyph({ mode, size = 20, color = "currentColor" }: { mode: M
   );
 }
 
-/** Roundel for a segment: the line number in its Naolib colours, or the mode glyph. */
 export function LineBadge({ segment }: { segment: Segment }) {
   const line = segment.line;
   if (line && segment.source === "gtfs") {

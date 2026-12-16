@@ -1,7 +1,3 @@
-"""Unit tests for the planning logic (no network, no database).
-
-Run:  pip install -r requirements.txt -r requirements-dev.txt && pytest
-"""
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -17,7 +13,6 @@ def per_hour(n: int) -> dict:
     return {day: [n] * 24 for day in ("weekday", "saturday", "sunday")}
 
 
-# A tiny network: tram line T goes A -> B -> C, bus line X goes C -> D.
 NETWORK = {
     "default_fare": {"price_eur": 1.8, "validity_s": 3600},
     "stops": {
@@ -44,7 +39,7 @@ def test_direct_transit_option():
     best = options[0]
     assert len(best.legs) == 1
     assert index.patterns[best.legs[0].pattern]["line"] == "1"
-    assert best.legs[0].wait_min == 3  # 10 departures/hour -> half of 6 min
+    assert best.legs[0].wait_min == 3
 
 
 def test_transfer_option_and_mode_filter():
@@ -52,7 +47,7 @@ def test_transfer_option_and_mode_filter():
     origin, dest = {"lat": 47.2001, "lon": -1.5501}, {"lat": 47.2200, "lon": -1.5301}
     options = search(index, origin, dest, TUESDAY_8AM, {"TRAM", "BUS"}, 500)
     assert [index.patterns[leg.pattern]["line"] for leg in options[0].legs] == ["1", "X"]
-    assert search(index, origin, dest, TUESDAY_8AM, {"TRAM"}, 500) == []  # bus not allowed
+    assert search(index, origin, dest, TUESDAY_8AM, {"TRAM"}, 500) == []
 
 
 def test_one_ticket_covers_transfer_and_comfort():
@@ -63,14 +58,14 @@ def test_one_ticket_covers_transfer_and_comfort():
     start = metrics.schedule(segments, TUESDAY_8AM)
     metrics.apply_costs_and_co2(segments, F.DEFAULT_FARES, F.DEFAULT_CO2)
     summary = metrics.summarize(segments, start)
-    assert summary["cost_eur"] == 1.8  # transfer within one hour: one ticket
+    assert summary["cost_eur"] == 1.8
     assert summary["transfers"] == 1
     assert summary["comfort"] < 100
     assert summary["modes"] == ["TRAM", "BUS"]
 
 
 def test_bikeshare_price_per_started_minute():
-    assert metrics.bikeshare_price(10, {"unlock_eur": 0.0, "per_min_eur": 0.21}) == 2.10  # example given by Naolib
+    assert metrics.bikeshare_price(10, {"unlock_eur": 0.0, "per_min_eur": 0.21}) == 2.10
     assert metrics.bikeshare_price(9.2, {"unlock_eur": 1.0, "per_min_eur": 0.2}) == 3.0
 
 

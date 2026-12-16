@@ -11,17 +11,14 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Controller;
 
-/** The current user and their preferences. */
 @Controller
 public class UserController {
-
     private final UserRepository users;
 
     public UserController(UserRepository users) {
         this.users = users;
     }
 
-    /** Returns null (not an error) without a token, so the frontend can simply ask "who am I?". */
     @QueryMapping
     public User me(@AuthenticationPrincipal Jwt jwt) {
         return jwt == null ? null : users.findById(jwt.getSubject()).orElse(null);

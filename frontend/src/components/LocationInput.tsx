@@ -1,4 +1,3 @@
-// Address field with suggestions from the IGN geocoder (through the Journey Service).
 import { useEffect, useRef, useState } from "react";
 import { geocode } from "../api/journeys";
 import { frKind } from "../fr";
@@ -19,7 +18,6 @@ export function LocationInput({ label, value, onChange, placeholder }: Props) {
   const [error, setError] = useState<string | null>(null);
   const typed = useRef(false);
 
-  // keep the text in sync when the value is set from outside (demo routes, swap)
   useEffect(() => {
     if (!typed.current) setText(value?.label ?? "");
   }, [value]);

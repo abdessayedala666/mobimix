@@ -1,5 +1,3 @@
-// Holds the logged-in user, the JWT and the journey preferences.
-// Logged out, preferences are kept in localStorage; logged in, they live in the User Service.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import * as users from "../api/users";
 import { ALL_MODES, type Preferences, type User } from "../types";
@@ -19,7 +17,6 @@ function loadLocalPrefs(): Preferences {
   try {
     const raw = localStorage.getItem(PREFS_KEY);
     if (!raw) return DEFAULT_PREFS;
-    // "BICLOO" is the old name of the shared-bike mode; modes that no longer exist are dropped
     const saved = { ...DEFAULT_PREFS, ...JSON.parse(raw.replace('"BICLOO"', '"BIKESHARE"')) } as Preferences;
     const allowedModes = ALL_MODES.filter((m) => saved.allowedModes.includes(m));
     return { ...saved, allowedModes: allowedModes.length ? allowedModes : ALL_MODES };
@@ -53,9 +50,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }, []);
 
-  // On load, ask the User Service who the token belongs to.
-  // Only a refused token logs the user out. If the request simply failed (network, service
-  // restarting), the token is kept and we try again.
   useEffect(() => {
     if (!token) {
       setReady(true);

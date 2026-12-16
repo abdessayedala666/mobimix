@@ -12,10 +12,8 @@ def haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
 
 def distance(a: dict, b: dict) -> float:
-    """Straight-line distance between two places {lat, lon}."""
     return haversine_m(a["lat"], a["lon"], b["lat"], b["lon"])
 
 
 def street_estimate_m(a: dict, b: dict) -> float:
-    """Estimated street distance before asking IGN for the real route."""
     return distance(a, b) * DETOUR_FACTOR

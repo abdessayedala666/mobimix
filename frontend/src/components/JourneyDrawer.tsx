@@ -1,4 +1,3 @@
-// Every detail of one journey, in the side panel.
 import type { ReactNode } from "react";
 import type { Journey } from "../types";
 import { BADGES, co2, distance, duration, euros } from "../format";
@@ -11,11 +10,8 @@ interface Props {
   journey: Journey;
   from: string;
   to: string;
-  /** Shown for a stored journey: when it was found. */
   note?: string;
-  /** Score and badges compare a journey with the others of its search: off when there is no such list. */
   ranking?: boolean;
-  /** Buttons at the bottom: save, or search again. */
   footer: ReactNode;
   onClose: () => void;
 }

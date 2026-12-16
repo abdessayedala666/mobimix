@@ -1,14 +1,10 @@
-// IGN Géoplateforme: geocoding and routing (no API key needed).
-// Docs: https://geoservices.ign.fr/documentation/services/services-geoplateforme
-// Note: routing only offers `car` and `pedestrian` profiles (no bicycle profile).
 import { config } from "../config.js";
 import { getJson } from "./http.js";
 
-const NANTES_CENTER = { lat: 47.2184, lon: -1.5536 }; // used to bias geocoding results
+const NANTES_CENTER = { lat: 47.2184, lon: -1.5536 };
 
 const first = (value) => (Array.isArray(value) ? value[0] ?? "" : value ?? "");
 
-/** Address / point-of-interest search, restricted to Loire-Atlantique (department 44). */
 export async function geocode(query, limit = 5) {
   const data = await getJson(`${config.ignBase}/geocodage/search`, {
     params: { q: query, limit: 20, index: "address,poi", lat: NANTES_CENTER.lat, lon: NANTES_CENTER.lon },
@@ -40,7 +36,6 @@ export async function geocode(query, limit = 5) {
   return results.slice(0, limit);
 }
 
-/** Route between two [lon, lat] points. profile: "pedestrian" or "car". */
 export async function route(start, end, profile) {
   const data = await getJson(`${config.ignBase}/navigation/itineraire`, {
     params: {
@@ -54,7 +49,7 @@ export async function route(start, end, profile) {
     },
   });
   const coords = data.geometry?.coordinates ?? [];
-  const step = Math.max(1, Math.floor(coords.length / 100)); // keep the geometry light (~100 points)
+  const step = Math.max(1, Math.floor(coords.length / 100));
   const points = coords.filter((_, i) => i % step === 0);
   if (coords.length && points.at(-1) !== coords.at(-1)) points.push(coords.at(-1));
   return { distance_m: Math.round(data.distance), duration_s: Math.round(data.duration), geometry: points };

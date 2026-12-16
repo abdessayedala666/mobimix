@@ -1,5 +1,3 @@
-// The "strip map": one horizontal band per journey, each piece as wide as its duration.
-// Waiting time is hatched, walking is dotted, vehicles use their real line colour.
 import type { Journey } from "../types";
 import { MODE_META, time } from "../format";
 import { ModeGlyph } from "./ModeIcon";

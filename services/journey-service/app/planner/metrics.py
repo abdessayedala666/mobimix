@@ -1,4 +1,3 @@
-"""Timeline, cost, CO2 and comfort of a journey. Straightforward formulas only."""
 import math
 from datetime import datetime, timedelta
 
@@ -6,7 +5,6 @@ from app.planner import factors as F
 
 
 def schedule(segments: list[dict], depart: datetime) -> datetime:
-    """Give every segment a departure / arrival time. Returns the journey start time."""
     t = depart
     for s in segments:
         s["departure"] = t + timedelta(minutes=s["wait_min"])
@@ -16,16 +14,13 @@ def schedule(segments: list[dict], depart: datetime) -> datetime:
 
 
 def bikeshare_price(minutes: float, fare: dict) -> float:
-    """Unlock fee + price per started minute."""
     return fare["unlock_eur"] + math.ceil(minutes) * fare["per_min_eur"]
 
 
 def apply_costs_and_co2(segments: list[dict], fares: dict, co2: dict) -> list[str]:
-    """Fill cost_eur and co2_g on each segment. Returns notes about estimates."""
     notes = []
     ticket = fares["naolib_ticket"]
 
-    # Naolib: one ticket covers every bus/tram/boat leg started within its validity (1 h)
     window_start, paid = None, 0.0
     for s in segments:
         s["cost_eur"] = 0.0
@@ -35,7 +30,7 @@ def apply_costs_and_co2(segments: list[dict], fares: dict, co2: dict) -> list[st
             if window_start is None or s["departure"] > window_start + timedelta(seconds=validity):
                 window_start, paid = s["departure"], fare
                 s["cost_eur"] = fare
-            elif fare > paid:  # e.g. airport shuttle: pay the difference
+            elif fare > paid:
                 s["cost_eur"], paid = fare - paid, fare
 
     for s in segments:

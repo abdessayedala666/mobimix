@@ -1,5 +1,3 @@
-// Errors are returned as { "detail": { "code": "...", "message": "..." } }.
-
 export class HttpError extends Error {
   constructor(status, code, message, extra = {}) {
     super(message);
@@ -15,8 +13,6 @@ export class SourceUnavailable extends HttpError {
     this.source = source;
   }
 }
-
-// --- query-string validation helpers ------------------------------------------
 
 export function numberParam(query, name, { min = -Infinity, max = Infinity, fallback } = {}) {
   const raw = query[name];

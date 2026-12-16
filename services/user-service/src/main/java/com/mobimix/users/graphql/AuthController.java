@@ -14,10 +14,8 @@ import org.springframework.graphql.data.method.annotation.MutationMapping;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 
-/** register and login mutations. Both return a JWT and the user. */
 @Controller
 public class AuthController {
-
     private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
     private static final int MIN_PASSWORD_LENGTH = 8;
 

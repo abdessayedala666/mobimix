@@ -1,4 +1,3 @@
-// The side panel: slides in from the left over a dimmed page. Closes with ×, Esc or a click outside.
 import { useEffect, type ReactNode } from "react";
 
 interface Props {

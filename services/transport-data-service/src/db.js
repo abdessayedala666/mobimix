@@ -1,4 +1,3 @@
-// MongoDB connection and index creation.
 import { MongoClient } from "mongodb";
 import { config } from "./config.js";
 
@@ -10,8 +9,6 @@ export async function ensureIndexes() {
   await db.collection("places").createIndex({ location: "2dsphere" });
   await db.collection("places").createIndex({ type: 1 });
   await db.collection("line_patterns").createIndex({ mode: 1 });
-  // TTL index: MongoDB deletes cache entries automatically once `delete_after` is reached.
-  // `expires_at` (freshness) is earlier, so stale data stays available as a fallback for a while.
   await db.collection("cached_transport_data").createIndex({ delete_after: 1 }, { expireAfterSeconds: 0 });
 }
 

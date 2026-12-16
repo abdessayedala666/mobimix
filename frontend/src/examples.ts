@@ -1,4 +1,3 @@
-// Ready-made searches shown on the home page.
 import type { Point } from "./types";
 
 export const EXAMPLES: { hint: string; from: Point; to: Point }[] = [

@@ -12,14 +12,7 @@ services:
       timeout: 5s
       retries: 10
       start_period: 10s
-    # Uncomment to inspect the data with MongoDB Compass on localhost:27017
-    # ports:
-    #   - "27017:27017"
 
-  # Backend services have no "ports:" on purpose: they are only reachable inside the
-  # Docker network, through the nginx reverse proxy (frontend container, port 8080).
-
-  # Express.js (Node 22)
   transport-data-service:
     build: ./services/transport-data-service
     restart: unless-stopped
@@ -33,7 +26,6 @@ services:
       mongo:
         condition: service_healthy
 
-  # Python + FastAPI
   journey-service:
     build: ./services/journey-service
     restart: unless-stopped
@@ -43,7 +35,6 @@ services:
       transport-data-service:
         condition: service_healthy
 
-  # Java 21 + Spring Boot
   user-service:
     build: ./services/user-service
     restart: unless-stopped
@@ -55,7 +46,6 @@ services:
       mongo:
         condition: service_healthy
 
-  # nginx: serves the React app AND reverse-proxies every API (the only public port)
   frontend:
     build: ./frontend
     restart: unless-stopped

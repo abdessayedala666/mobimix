@@ -1,5 +1,3 @@
-// A journey from the history or from the saved list, in the same panel as the results.
-// "Search again" starts a new search: the stored journey is never changed.
 import { useEffect, useRef, useState } from "react";
 import { date, time } from "../format";
 import { frTitle } from "../fr";
@@ -12,9 +10,7 @@ interface Props {
   details?: string | null;
   from: string;
   to: string;
-  /** Calculates the steps of a journey stored by an older version, which only kept the summary. */
   onRebuild: () => Promise<Rebuilt | null>;
-  /** Shown while the steps are calculated, or if that is impossible. */
   title: string;
   facts: [label: string, value: string][];
   onSearchAgain: () => void | Promise<void>;
@@ -27,7 +23,7 @@ export function StoredJourney({ details, from, to, title, facts, onRebuild, onSe
   const stored = parseDetails(details);
   const [rebuilt, setRebuilt] = useState<Rebuilt | null>(null);
   const [loading, setLoading] = useState(!stored);
-  const rebuildOnce = useRef(onRebuild); // the parent passes a new function at each render
+  const rebuildOnce = useRef(onRebuild);
 
   useEffect(() => {
     if (stored) return;
@@ -35,12 +31,11 @@ export function StoredJourney({ details, from, to, title, facts, onRebuild, onSe
     rebuildOnce
       .current()
       .then((r) => !cancelled && setRebuilt(r))
-      .catch(() => undefined) // the summary stays visible
+      .catch(() => undefined)
       .finally(() => !cancelled && setLoading(false));
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function again() {
