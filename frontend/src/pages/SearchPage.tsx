@@ -1,36 +1,16 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { rememberSearch, searchJourneys } from "../api/journeys";
 import { useAuth } from "../auth/AuthContext";
 import { HistoryTable } from "../components/HistoryTable";
 import { LocationInput } from "../components/LocationInput";
 import { ModeGlyph } from "../components/ModeIcon";
-import { MODE_META, PRIORITY_META } from "../format";
+import { StoredJourney } from "../components/StoredJourney";
+import { EXAMPLES } from "../examples";
+import { MODE_META, PRIORITY_META, duration, when as formatWhen } from "../format";
 import { addToHistory, loadHistory, recentRoutes } from "../history";
+import { rebuild } from "../rebuild";
 import { ALL_MODES, PRIORITIES, type Mode, type Point, type Preferences, type SearchEntry } from "../types";
-
-const EXAMPLES: { hint: string; from: Point; to: Point }[] = [
-  {
-    hint: "Gare de Nantes → Trentemoult",
-    from: { label: "Gare de Nantes", lat: 47.2177, lon: -1.5417 },
-    to: { label: "Trentemoult, Rezé", lat: 47.1952, lon: -1.5791 },
-  },
-  {
-    hint: "Orvault → Commerce",
-    from: { label: "Orvault Bourg", lat: 47.2711, lon: -1.6225 },
-    to: { label: "Place du Commerce, Nantes", lat: 47.2133, lon: -1.5583 },
-  },
-  {
-    hint: "Château → Machines de l'île",
-    from: { label: "Château des Ducs de Bretagne", lat: 47.216, lon: -1.5497 },
-    to: { label: "Les Machines de l'île", lat: 47.2066, lon: -1.5642 },
-  },
-  {
-    hint: "Commerce → Clisson",
-    from: { label: "Place du Commerce, Nantes", lat: 47.2133, lon: -1.5583 },
-    to: { label: "Clisson", lat: 47.0866, lon: -1.2826 },
-  },
-];
 
 function localNow(): string {
   const d = new Date(Date.now() - new Date().getTimezoneOffset() * 60000);
@@ -51,6 +31,8 @@ export function SearchPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [recent, setRecent] = useState<SearchEntry[]>([]);
+  const [opened, setOpened] = useState<SearchEntry | null>(null);
+  const closeStored = useCallback(() => setOpened(null), []);
   const rerunDone = useRef(false);
 
   useEffect(() => setDraft(prefs), [prefs]);
@@ -87,7 +69,7 @@ export function SearchPage() {
   async function submit(e?: FormEvent, from = origin, to = destination) {
     e?.preventDefault();
     if (!from || !to) {
-      setError("Pick a start and a destination from the suggestions.");
+      setError("Choisissez un départ et une arrivée dans les suggestions.");
       return;
     }
     setBusy(true);
@@ -107,16 +89,16 @@ export function SearchPage() {
 
   return (
     <div className="home">
-      <h1>Where do you want to go?</h1>
-      <p className="lede">Tram, bus, Navibus, bike, train and carpool across Nantes, compared on time, price and CO₂.</p>
+      <h1>Où voulez-vous aller ?</h1>
+      <p className="lede">Tram, bus, Navibus, vélo et covoiturage à Nantes, comparés selon le temps, le prix et le CO₂.</p>
 
       <form className="searchbar" onSubmit={submit}>
-        <LocationInput label="From" value={origin} onChange={setOrigin} placeholder="Address, stop or place" />
+        <LocationInput label="Départ" value={origin} onChange={setOrigin} placeholder="Adresse, arrêt ou lieu" />
         <button
           type="button"
           className="swap"
-          aria-label="Swap start and destination"
-          title="Swap"
+          aria-label="Inverser le départ et l'arrivée"
+          title="Inverser"
           onClick={() => {
             setOrigin(destination);
             setDestination(origin);
@@ -124,25 +106,25 @@ export function SearchPage() {
         >
           ⇄
         </button>
-        <LocationInput label="To" value={destination} onChange={setDestination} placeholder="Address, stop or place" />
+        <LocationInput label="Arrivée" value={destination} onChange={setDestination} placeholder="Adresse, arrêt ou lieu" />
         <button className="searchbar__go" disabled={busy}>
-          {busy ? "Searching…" : "Search"}
+          {busy ? "Recherche…" : "Rechercher"}
         </button>
       </form>
 
       <div className="controls">
-        <div className="segmented" role="radiogroup" aria-label="Departure">
+        <div className="segmented" role="radiogroup" aria-label="Départ">
           <button type="button" className={leave === "now" ? "is-on" : ""} onClick={() => setLeave("now")}>
-            Leave now
+            Partir maintenant
           </button>
           <button type="button" className={leave === "at" ? "is-on" : ""} onClick={() => setLeave("at")}>
-            Leave at
+            Partir à
           </button>
         </div>
         {leave === "at" && (
-          <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} aria-label="Departure time" />
+          <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} aria-label="Heure de départ" />
         )}
-        <div className="pills" role="radiogroup" aria-label="Prefer">
+        <div className="pills" role="radiogroup" aria-label="Priorité">
           {PRIORITIES.map((p) => (
             <button
               key={p}
@@ -179,7 +161,7 @@ export function SearchPage() {
             </div>
           </div>
           <label className="options-row">
-            <span className="options-label">Max walk</span>
+            <span className="options-label">Marche max.</span>
             <input
               type="range"
               min={200}
@@ -191,19 +173,19 @@ export function SearchPage() {
             <span className="options-value">{draft.maxWalkMeters} m</span>
           </label>
           <label className="options-row toggle">
-            <span className="options-label">Own bike</span>
+            <span className="options-label">Mon vélo</span>
             <input type="checkbox" checked={draft.hasOwnBike} onChange={(e) => setDraft({ ...draft, hasOwnBike: e.target.checked })} />
             <span className="toggle__track" aria-hidden />
-            <span className="muted">{draft.hasOwnBike ? "I have my bike with me" : "No bike: Bicloo only"}</span>
+            <span className="muted">{draft.hasOwnBike ? "J'ai mon vélo avec moi" : "Pas de vélo : vélos Voi seulement"}</span>
           </label>
-          <p className="hint">{user ? "Saved to your account when you search." : "Remembered on this device."}</p>
+          <p className="hint">{user ? "Enregistré dans votre compte à chaque recherche." : "Gardé sur cet appareil."}</p>
         </div>
       )}
 
       {error && <p className="form-error center">{error}</p>}
 
       <div className="examples">
-        <span>Try</span>
+        <span>Essayer</span>
         {EXAMPLES.map((r) => (
           <button
             key={r.hint}
@@ -219,13 +201,39 @@ export function SearchPage() {
       {recent.length > 0 && (
         <section className="recent">
           <div className="recent__head">
-            <h2>Recent searches</h2>
+            <h2>Recherches récentes</h2>
             <Link to="/history" className="link-button">
-              See all
+              Tout voir
             </Link>
           </div>
-          <HistoryTable entries={recent} onRepeat={(e) => repeat(e.origin, e.destination)} busy={busy} />
+          <HistoryTable
+            entries={recent}
+            onRepeat={(e) => repeat(e.origin, e.destination)}
+            onOpen={setOpened}
+            busy={busy}
+          />
         </section>
+      )}
+      {opened && (
+        <StoredJourney
+          details={opened.details}
+          from={opened.origin.label}
+          to={opened.destination.label}
+          title={opened.bestTitle ?? "Aucun trajet trouvé"}
+          facts={[
+            ["Durée", opened.bestDurationMin != null ? duration(opened.bestDurationMin) : "—"],
+            ["Trajets trouvés", String(opened.resultCount)],
+            ["Recherché", formatWhen(opened.searchedAt)],
+          ]}
+          onRebuild={async () =>
+            opened.bestTitle ? rebuild(opened.origin, opened.destination, opened.bestTitle, opened.bestDurationMin ?? 0, opened.searchedAt) : null
+          }
+          onSearchAgain={() => {
+            setOpened(null);
+            repeat(opened.origin, opened.destination);
+          }}
+          onClose={closeStored}
+        />
       )}
     </div>
   );

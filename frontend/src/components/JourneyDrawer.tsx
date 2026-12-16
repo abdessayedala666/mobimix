@@ -1,7 +1,9 @@
-// Details of one journey in a panel that slides in from the left, over a dimmed page.
-import { useEffect } from "react";
+// Every detail of one journey, in the side panel.
+import type { ReactNode } from "react";
 import type { Journey } from "../types";
 import { BADGES, co2, distance, duration, euros } from "../format";
+import { frMessage, frTitle } from "../fr";
+import { Drawer } from "./Drawer";
 import { Itinerary } from "./Itinerary";
 import { JourneyStrip } from "./JourneyStrip";
 
@@ -9,99 +11,75 @@ interface Props {
   journey: Journey;
   from: string;
   to: string;
-  saveState: "idle" | "saving" | "saved" | "login";
-  onSave: () => void;
+  /** Shown for a stored journey: when it was found. */
+  note?: string;
+  /** Score and badges compare a journey with the others of its search: off when there is no such list. */
+  ranking?: boolean;
+  /** Buttons at the bottom: save, or search again. */
+  footer: ReactNode;
   onClose: () => void;
 }
 
-export function JourneyDrawer({ journey, from, to, saveState, onSave, onClose }: Props) {
+export function JourneyDrawer({ journey, from, to, note, ranking = true, footer, onClose }: Props) {
   const s = journey.summary;
   const active = s.walk_m + s.bike_m;
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
-  }, [onClose]);
-
   return (
-    <>
-      <div className="backdrop" onClick={onClose} />
-      <aside className="drawer" role="dialog" aria-modal="true" aria-label={journey.title}>
-        <header className="drawer__head">
-          <div>
-            <p className="muted">
-              {from} → {to}
-            </p>
-            <h2>{journey.title}</h2>
-          </div>
-          <button className="icon-button" onClick={onClose} aria-label="Close">
-            ×
-          </button>
-        </header>
+    <Drawer title={frTitle(journey.title)} from={from} to={to} note={note} onClose={onClose}>
+      {ranking && journey.badges.length > 0 && (
+        <div className="badges">
+          {journey.badges.map((b) => {
+            const meta = BADGES[b] ?? { label: b, color: "#1f2633" };
+            return (
+              <span key={b} className="badge" style={{ color: meta.color }}>
+                {meta.label}
+              </span>
+            );
+          })}
+        </div>
+      )}
 
-        {journey.badges.length > 0 && (
-          <div className="badges">
-            {journey.badges.map((b) => {
-              const meta = BADGES[b] ?? { label: b, color: "#1f2633" };
-              return (
-                <span key={b} className="badge" style={{ color: meta.color }}>
-                  {meta.label}
-                </span>
-              );
-            })}
-          </div>
-        )}
-
-        <dl className="facts">
+      <dl className="facts">
+        <div>
+          <dt>Durée</dt>
+          <dd>{duration(s.duration_min)}</dd>
+        </div>
+        <div>
+          <dt>Prix</dt>
+          <dd>{euros(s.cost_eur)}</dd>
+        </div>
+        <div>
+          <dt>CO₂</dt>
+          <dd>{co2(s.co2_g)}</dd>
+        </div>
+        <div>
+          <dt>Changements</dt>
+          <dd>{s.transfers}</dd>
+        </div>
+        <div>
+          <dt>{s.bike_m > s.walk_m ? "À vélo" : "À pied"}</dt>
+          <dd>{active ? distance(active) : "—"}</dd>
+        </div>
+        {ranking && (
           <div>
-            <dt>Duration</dt>
-            <dd>{duration(s.duration_min)}</dd>
-          </div>
-          <div>
-            <dt>Cost</dt>
-            <dd>{euros(s.cost_eur)}</dd>
-          </div>
-          <div>
-            <dt>CO₂</dt>
-            <dd>{co2(s.co2_g)}</dd>
-          </div>
-          <div>
-            <dt>Changes</dt>
-            <dd>{s.transfers}</dd>
-          </div>
-          <div>
-            <dt>{s.bike_m > s.walk_m ? "Cycling" : "Walking"}</dt>
-            <dd>{active ? distance(active) : "—"}</dd>
-          </div>
-          <div>
-            <dt>Score</dt>
+            <dt>Note</dt>
             <dd>{journey.score}/100</dd>
           </div>
-        </dl>
-
-        <JourneyStrip journey={journey} />
-        <Itinerary journey={journey} />
-
-        {journey.notes.length > 0 && (
-          <ul className="drawer__notes">
-            {journey.notes.map((n) => (
-              <li key={n}>{n}</li>
-            ))}
-          </ul>
         )}
+      </dl>
 
-        <footer className="drawer__foot">
-          <button className="primary-button" onClick={onSave} disabled={saveState === "saving" || saveState === "saved"}>
-            {saveState === "saved" ? "✓ Saved" : saveState === "saving" ? "Saving…" : "Save this journey"}
-          </button>
-          {saveState === "login" && <span className="hint">Log in to save journeys.</span>}
-        </footer>
-      </aside>
-    </>
+      <JourneyStrip journey={journey} />
+      <Itinerary journey={journey} />
+
+      {journey.notes.length > 0 && (
+        <ul className="drawer__notes">
+          {journey.notes.map((n) => (
+            <li key={n}>{frMessage(n)}</li>
+          ))}
+        </ul>
+      )}
+
+      <footer className="drawer__foot">{footer}</footer>
+    </Drawer>
   );
 }

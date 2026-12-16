@@ -4,12 +4,11 @@ A segment is a plain dict. Keys starting with "_" are internal and removed from 
   _ign        profile to ask IGN for the real street route ("pedestrian" / "car")
   _extra_min  fixed minutes added to the moving time (locking a bike, pickup...)
   _fare_eur / _fare_validity_s   ticket information for public transport
-  _fixed_departure / _fixed_arrival   real train times from the SNCF API
 """
 from datetime import datetime
 
 from app.planner import factors as F
-from app.planner.geo import distance, street_estimate_m
+from app.planner.geo import street_estimate_m
 from app.planner.transit_search import NetworkIndex, TransitOption
 
 
@@ -34,7 +33,8 @@ def walk(a: dict, b: dict, distance_m: float | None = None) -> dict:
 
 def bike(a: dict, b: dict, mode: str = "BIKE", extra_min: float = 0, note: str | None = None) -> dict:
     d = street_estimate_m(a, b)
-    return _segment(mode, a, b, d, d / F.BIKE_M_PER_MIN + extra_min, _ign="pedestrian", _extra_min=extra_min, note=note)
+    speed = F.EBIKE_M_PER_MIN if mode == "BIKESHARE" else F.BIKE_M_PER_MIN
+    return _segment(mode, a, b, d, d / speed + extra_min, _ign="pedestrian", _extra_min=extra_min, note=note)
 
 
 def carpool(a: dict, b: dict) -> dict:
@@ -94,32 +94,6 @@ def transit(index: NetworkIndex, option: TransitOption, origin: dict, destinatio
     if walk_out >= 30:
         w = walk(_stop_place(index, last_stop), destination, walk_out)
         segments.append(_pier_walk(w) if modes[-1] == "BOAT" else w)
-    return segments
-
-
-def train(sncf_journey: dict) -> list[dict]:
-    """Segments for one SNCF journey (one or more train legs)."""
-    segments = []
-    for n, leg in enumerate(sncf_journey["legs"]):
-        commercial = leg["commercial_mode"] or "Train"
-        is_coach = commercial.lower().startswith("car") or "bus" in commercial.lower()
-        a = place(leg["from"]["name"], leg["from"]["lat"], leg["from"]["lon"])
-        b = place(leg["to"]["name"], leg["to"]["lat"], leg["to"]["lon"])
-        dep, arr = datetime.fromisoformat(leg["departure"]), datetime.fromisoformat(leg["arrival"])
-        segments.append(
-            _segment(
-                "BUS" if is_coach else "TRAIN", a, b, distance(a, b) * 1.15, (arr - dep).total_seconds() / 60,
-                line={"name": f"{commercial} {leg['line']}".strip(),
-                      "color": f"#{leg['color']}" if leg.get("color") else "#6b4c7a",
-                      "text_color": "#ffffff", "headsign": leg.get("headsign", "")},
-                source="sncf",
-                note="Real SNCF timetable",
-                co2_g=leg.get("co2_g"),
-                _fixed_departure=dep,
-                _fixed_arrival=arr,
-                _fare_eur=sncf_journey.get("fare_eur") if n == 0 else 0.0,
-            )
-        )
     return segments
 
 

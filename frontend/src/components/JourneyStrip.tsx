@@ -15,7 +15,7 @@ export function JourneyStrip({ journey }: { journey: Journey }) {
           return (
             <div key={i} className="strip__group" style={{ flexGrow: Math.max(1, s.duration_min + s.wait_min) }}>
               {s.wait_min > 0 && (
-                <div className="strip__wait" style={{ flexGrow: s.wait_min }} title={`Wait ~${s.wait_min} min`} />
+                <div className="strip__wait" style={{ flexGrow: s.wait_min }} title={`Attente ~${s.wait_min} min`} />
               )}
               <div
                 className={s.mode === "WALK" ? "strip__piece strip__piece--walk" : "strip__piece"}

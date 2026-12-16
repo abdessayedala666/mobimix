@@ -1,4 +1,5 @@
 // GraphQL calls to the User Service (proxied under /graphql by Vite or nginx).
+import { frError } from "../fr";
 import type { Preferences, SavedJourney, SearchEntry, User } from "../types";
 
 export class SessionExpired extends Error {}
@@ -15,18 +16,20 @@ async function gql<T>(query: string, variables?: Record<string, unknown>, token?
       body: JSON.stringify({ query, variables }),
     });
   } catch {
-    throw new Error("Cannot reach the user service. Is the backend running?");
+    throw new Error("Impossible de joindre le service. Vérifiez que l'application est lancée.");
   }
-  if (response.status === 401) throw new SessionExpired("Your session has expired, please log in again.");
-  const body = await response.json();
-  if (body.errors?.length) throw new Error(body.errors[0].message);
+  if (response.status === 401) throw new SessionExpired("Votre session a expiré. Connectez-vous à nouveau.");
+  const body = await response.json().catch(() => {
+    throw new Error("Le service des comptes ne répond pas. Réessayez dans un instant."); // e.g. nginx answers 502
+  });
+  if (body.errors?.length) throw new Error(frError(body.errors[0].message));
   return body.data as T;
 }
 
 const USER_FIELDS = `id email displayName createdAt
   preferences { priority allowedModes maxWalkMeters hasOwnBike }`;
 
-const SAVED_FIELDS = `id title originLabel destinationLabel modes durationMin costEur co2Grams transfers journeyRef createdAt`;
+const SAVED_FIELDS = `id title originLabel destinationLabel modes durationMin costEur co2Grams transfers journeyRef details createdAt`;
 
 type AuthPayload = { token: string; user: User };
 
@@ -89,7 +92,7 @@ export async function deleteSavedJourney(token: string, id: string): Promise<boo
   return data.deleteSavedJourney;
 }
 
-const HISTORY_FIELDS = `id origin { label lat lon } destination { label lat lon } priority resultCount bestTitle bestDurationMin searchedAt`;
+const HISTORY_FIELDS = `id origin { label lat lon } destination { label lat lon } priority resultCount bestTitle bestDurationMin details searchedAt`;
 
 export async function searchHistory(token: string, limit?: number): Promise<SearchEntry[]> {
   const data = await gql<{ searchHistory: SearchEntry[] }>(

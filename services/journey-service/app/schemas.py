@@ -4,9 +4,9 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-Mode = Literal["WALK", "BIKE", "BICLOO", "BUS", "TRAM", "BOAT", "TRAIN", "CARPOOL"]
+Mode = Literal["WALK", "BIKE", "BIKESHARE", "BUS", "TRAM", "BOAT", "CARPOOL"]
 Priority = Literal["BALANCED", "FASTEST", "CHEAPEST", "GREENEST", "COMFORTABLE"]
-ALL_MODES: list[Mode] = ["WALK", "BIKE", "BICLOO", "BUS", "TRAM", "BOAT", "TRAIN", "CARPOOL"]
+ALL_MODES: list[Mode] = ["WALK", "BIKE", "BIKESHARE", "BUS", "TRAM", "BOAT", "CARPOOL"]
 
 
 class Point(BaseModel):
@@ -69,7 +69,7 @@ class Segment(BaseModel):
     line: LineInfo | None = None
     cost_eur: float
     co2_g: int
-    source: str = Field(description="gtfs | ign | sncf | estimate")
+    source: str = Field(description="gtfs | ign | estimate")
     note: str | None = None
 
 

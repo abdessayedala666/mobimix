@@ -20,7 +20,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="MobiMix - Journey Service",
-    description="Combines walking, cycling, Bicloo, tram, bus, Navibus, train and carpooling into "
+    description="Combines walking, cycling, shared e-bikes (Voi), tram, bus, Navibus and carpooling into "
     "scored multimodal journeys around Nantes.",
     version="1.0.0",
     lifespan=lifespan,

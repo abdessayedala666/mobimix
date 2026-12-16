@@ -6,10 +6,10 @@ import { getJson } from "./http.js";
 // Impact CO2 transport ids -> MobiMix modes
 const ID_TO_MODES = {
   30: ["WALK"], // Marche
-  7: ["BIKE", "BICLOO"], // Vélo mécanique
+  7: ["BIKE"], // Vélo mécanique
+  8: ["BIKESHARE"], // Vélo à assistance électrique
   9: ["BUS"], // Bus thermique
   10: ["TRAM"], // Tramway
-  15: ["TRAIN"], // TER
   22: ["CARPOOL"], // Covoiturage thermique (2 personnes)
   4: ["CAR"], // Voiture thermique
 };

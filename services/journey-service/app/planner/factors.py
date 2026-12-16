@@ -7,44 +7,38 @@ below are only fallbacks used when that data cannot be fetched.
 # --- Speeds (meters per minute) -------------------------------------------------
 WALK_M_PER_MIN = 75  # 4.5 km/h
 BIKE_M_PER_MIN = 250  # 15 km/h (IGN has no bike profile: bike time = distance / speed)
+EBIKE_M_PER_MIN = 300  # 18 km/h: our assumption for a shared e-bike in town (assistance stops at 25 km/h)
 CAR_M_PER_MIN = 500  # 30 km/h, urban estimate before the IGN car route is known
 DETOUR_FACTOR = 1.3  # straight-line distance x 1.3 ~ real street distance
 
 # --- Fixed time penalties (minutes) ---------------------------------------------
 TRANSFER_MIN = 2  # walking between platforms, even at the same stop
 BIKE_PARK_MIN = 2  # locking your bike at a bike park
-BICLOO_TAKE_MIN = 2
-BICLOO_RETURN_MIN = 1
+BIKESHARE_TAKE_MIN = 2  # find and unlock the bike (before the ride is charged)
+BIKESHARE_RETURN_MIN = 1  # park it and end the ride in the app
 CARPOOL_PICKUP_MIN = 5
-TRAIN_BUFFER_MIN = 3  # arrive at the station a few minutes before the train
 MAX_WAIT_MIN = 30
 
 # --- Which journey patterns are worth trying (straight-line meters) -------------
 WALK_ONLY_MAX_M = 3000
 BIKE_ONLY_MAX_M = 15000
-BICLOO_MIN_M, BICLOO_MAX_M = 600, 12000
+BIKESHARE_MIN_M, BIKESHARE_MAX_M = 600, 12000
 TRANSIT_MIN_M = 400
 PARK_RIDE_MIN_M, PARK_RIDE_MAX_M = 800, 4000  # bike to a bike park, then transit
-TRAIN_MIN_M = 8000
-TRAIN_STATION_RADIUS_M = 3000
 CARPOOL_MIN_M = 5000
 
 # --- Costs that have no public data source (clearly labelled as estimates) ------
 CARPOOL_EUR_PER_KM = 0.08  # typical passenger contribution per km
-TRAIN_EUR_PER_KM = 0.12  # used only when the SNCF API returns no fare
 
 DEFAULT_FARES = {
     "naolib_ticket": {"price_eur": 1.8, "validity_s": 3600},  # GTFS fare_attributes, Dec 2026
-    "bicloo_pay_as_you_go": {
-        "tiers": [{"up_to_min": 30, "eur": 0.75}, {"up_to_min": 60, "eur": 1.25}, {"up_to_min": 90, "eur": 2.25}],
-        "extra_per_30_min_eur": 2.0,
-    },
+    "bikeshare": {"unlock_eur": 0.0, "per_min_eur": 0.21},  # Voi pay-as-you-go, Dec 2026
 }
 
-# g CO2e per passenger-km: ADEME Impact CO2 values (snapshot of 2026-12-13)
+# g CO2e per passenger-km: ADEME Impact CO2 values (snapshot of 2026-12-15)
 DEFAULT_CO2 = {
-    "WALK": 0.0, "BIKE": 0.0, "BICLOO": 0.0, "BUS": 113.5, "TRAM": 3.8,
-    "TRAIN": 22.9, "CARPOOL": 55.28, "CAR": 110.56,
+    "WALK": 0.0, "BIKE": 0.0, "BIKESHARE": 2.23, "BUS": 113.5, "TRAM": 3.8,
+    "CARPOOL": 88.45, "CAR": 176.89,
 }
 # ADEME has no factor for river shuttles: we assume the bus value (conservative).
 BOAT_FALLBACK_MODE = "BUS"
@@ -69,4 +63,4 @@ COMFORT = {
 
 MAX_RESULTS = 6
 TRANSIT_MODES = ("BUS", "TRAM", "BOAT")
-VEHICLE_MODES = ("BIKE", "BICLOO", "BUS", "TRAM", "BOAT", "TRAIN", "CARPOOL")
+VEHICLE_MODES = ("BIKE", "BIKESHARE", "BUS", "TRAM", "BOAT", "CARPOOL")

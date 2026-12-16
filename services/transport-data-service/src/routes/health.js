@@ -1,6 +1,5 @@
 import { Router } from "express";
 import { SOURCE_STATUS } from "../cache.js";
-import { config } from "../config.js";
 import { ping } from "../db.js";
 import { IMPORT_STATE } from "../importers/importer.js";
 
@@ -14,6 +13,5 @@ router.get("/health", async (_req, res) => {
     mongo,
     imports: IMPORT_STATE,
     sources: SOURCE_STATUS,
-    sncf_configured: Boolean(config.sncfApiToken),
   });
 });

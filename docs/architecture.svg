@@ -71,8 +71,8 @@
   <text class="head" x="430" y="310">USED FOR</text>
   <text class="txt" x="430" y="328">Multimodal planning and ranking</text>
   <text class="head" x="430" y="356">IMPLEMENTED</text>
-  <text class="txt" x="430" y="376">• POST /search: walk, bike, Bicloo, bus,</text>
-  <text class="txt" x="442" y="394">tram, Navibus, train, carpool</text>
+  <text class="txt" x="430" y="376">• POST /search: walk, bike, Voi, bus,</text>
+  <text class="txt" x="442" y="394">tram, Navibus, carpool</text>
   <text class="txt" x="430" y="414">• transit: direct + 1 change (GTFS)</text>
   <text class="txt" x="430" y="434">• real walk/bike legs from IGN</text>
   <text class="txt" x="430" y="454">• cost (Naolib fares), CO₂ (ADEME)</text>
@@ -89,11 +89,11 @@
   <text class="head" x="800" y="310">USED FOR</text>
   <text class="txt" x="800" y="328">All external data, cached in MongoDB</text>
   <text class="head" x="800" y="356">IMPLEMENTED</text>
-  <text class="txt" x="800" y="376">• GTFS import: 1,082 stops, 171 lines</text>
+  <text class="txt" x="800" y="376">• GTFS import: 1,082 stops, 90 lines</text>
   <text class="txt" x="800" y="396">• /stops /lines /network</text>
   <text class="txt" x="800" y="416">• /bike/stations (live) /bike/parks</text>
   <text class="txt" x="800" y="436">• /carpool /geocode /route</text>
-  <text class="txt" x="800" y="456">• /train (SNCF) /fares /co2-factors</text>
+  <text class="txt" x="800" y="456">• /fares /co2-factors</text>
   <text class="txt" x="800" y="476">• cache: fresh → refetch → stale copy</text>
   <text class="txt" x="800" y="496">• node:test parser tests</text>
 
@@ -106,21 +106,19 @@
   <text class="label" x="1104" y="292">HTTPS</text>
 
   <!-- External APIs -->
-  <rect class="box" x="1150" y="200" width="240" height="310" rx="18" />
+  <rect class="box" x="1150" y="200" width="240" height="262" rx="18" />
   <rect x="1150" y="200" width="240" height="34" rx="18" fill="#7a808b" />
   <rect x="1150" y="220" width="240" height="14" fill="#7a808b" />
   <text class="sub" x="1170" y="222">Real external APIs (no mock)</text>
   <text class="label" x="1170" y="262">Nantes Métropole Open Data</text>
   <text class="muted" x="1170" y="280">Naolib GTFS, bike parks,</text>
-  <text class="muted" x="1170" y="296">carpool areas, Bicloo fares</text>
-  <text class="label" x="1170" y="324">Bicloo GBFS</text>
-  <text class="muted" x="1170" y="342">bike-share stations</text>
+  <text class="muted" x="1170" y="296">carpool areas</text>
+  <text class="label" x="1170" y="324">Voi GBFS</text>
+  <text class="muted" x="1170" y="342">shared e-bikes, live + price</text>
   <text class="label" x="1170" y="370">IGN Géoplateforme</text>
   <text class="muted" x="1170" y="388">geocoding, routing</text>
-  <text class="label" x="1170" y="416">SNCF API (Navitia)</text>
-  <text class="muted" x="1170" y="434">regional trains, free token</text>
-  <text class="label" x="1170" y="462">ADEME Impact CO₂</text>
-  <text class="muted" x="1170" y="480">emission factors per mode</text>
+  <text class="label" x="1170" y="416">ADEME Impact CO₂</text>
+  <text class="muted" x="1170" y="434">emission factors per mode</text>
 
   <!-- services -> mongo -->
   <path class="wire" d="M200 510 V576" />

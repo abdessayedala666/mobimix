@@ -1,8 +1,8 @@
 """Journey planning, step by step:
 
-1. Collect the data we need (network, bike stations, bike parks, carpool areas, stations).
-2. Build candidate journeys from a fixed list of patterns (walk, bike, Bicloo, transit,
-   bike + transit, train, carpool).
+1. Collect the data we need (network, bike stations, bike parks, carpool areas).
+2. Build candidate journeys from a fixed list of patterns (walk, bike, shared e-bike, transit,
+   bike + transit, carpool).
 3. Compute timeline, cost, CO2 and comfort with estimated street distances.
 4. Keep the best candidates and ask IGN for their real walking / cycling / car routes.
 5. Recompute, score, assign badges, return up to 6 journeys.
@@ -45,8 +45,8 @@ class Planner:
                "allowed": allowed, "index": index, "warnings": warnings, "straight": straight}
 
         groups = await asyncio.gather(
-            self._simple(ctx), self._transit(ctx), self._bicloo(ctx),
-            self._park_and_ride(ctx), self._carpool(ctx), self._train(ctx),
+            self._simple(ctx), self._transit(ctx), self._bikeshare(ctx),
+            self._park_and_ride(ctx), self._carpool(ctx),
         )
         candidates = [c for group in groups for c in group]
 
@@ -71,8 +71,6 @@ class Planner:
         if not segments:
             return None
         start = metrics.schedule(segments, depart)
-        if start is None:
-            return None
         notes = metrics.apply_costs_and_co2(segments, fares, co2)
         candidate["summary"] = metrics.summarize(segments, start)
         candidate["title"] = metrics.title(segments)
@@ -113,42 +111,39 @@ class Planner:
             ctx["warnings"].append("No bus/tram/boat stop within walking distance at this time.")
         return [{"segments": legs.transit(index, o, ctx["origin"], ctx["destination"])} for o in options]
 
-    async def _bicloo(self, ctx) -> list[dict]:
+    async def _bikeshare(self, ctx) -> list[dict]:
         o, d, prefs = ctx["origin"], ctx["destination"], ctx["prefs"]
-        if "BICLOO" not in ctx["allowed"] or not (F.BICLOO_MIN_M <= ctx["straight"] <= F.BICLOO_MAX_M):
+        if "BIKESHARE" not in ctx["allowed"] or not (F.BIKESHARE_MIN_M <= ctx["straight"] <= F.BIKESHARE_MAX_M):
             return []
         try:
             near_o, near_d = await asyncio.gather(
                 self.client.bike_stations(o, prefs["max_walk_m"]), self.client.bike_stations(d, prefs["max_walk_m"])
             )
         except TransportError as exc:
-            ctx["warnings"].append(f"Bicloo data unavailable ({exc.code}).")
+            ctx["warnings"].append(f"Voi data unavailable ({exc.code}).")
             return []
 
         if near_o.get("renting_stations_total", 1) == 0:
-            age = near_o.get("newest_report_age_min")
-            since = f" (last station update {age // 1440} days ago)" if age and age > 1440 else ""
-            ctx["warnings"].append(f"Bicloo: the live feed reports that no station is renting bikes right now{since}.")
+            ctx["warnings"].append("Voi: no station is renting bikes right now.")
             return []
 
         soon = ctx["depart"] - datetime.now(timezone.utc) < timedelta(hours=1)
         if soon:  # live availability only matters for a departure within the next hour
             starts = [s for s in near_o["results"] if s.get("is_renting") and s.get("bikes_available", 0) > 0]
-            ends = [s for s in near_d["results"] if s.get("is_returning") and s.get("docks_available", 0) > 0]
+            ends = [s for s in near_d["results"] if s.get("is_returning")]
         else:
             starts, ends = near_o["results"], near_d["results"]
         if not starts or not ends:
-            ctx["warnings"].append("Bicloo: no bike or free dock available near your start or destination.")
+            ctx["warnings"].append("Voi: no bike or parking spot available near your start or destination.")
             return []
 
         a, b = starts[0], ends[0]
-        st_a = legs.place(f"Bicloo · {a['name']}", a["lat"], a["lon"])
-        st_b = legs.place(f"Bicloo · {b['name']}", b["lat"], b["lon"])
-        note = "Live availability: {} bikes at start, {} free docks at arrival".format(
-            a.get("bikes_available", "?"), b.get("docks_available", "?")
-        ) if soon else "Availability not guaranteed for a later departure"
+        st_a = legs.place(f"Station {a['name']}", a["lat"], a["lon"])
+        st_b = legs.place(f"Station {b['name']}", b["lat"], b["lon"])
+        n = a.get("bikes_available", 0)
+        note = f"{n} bike{'s' if n != 1 else ''} at this station right now" if soon else "Availability not guaranteed for a later departure"
         segments = [legs.walk(o, st_a),
-                    legs.bike(st_a, st_b, "BICLOO", F.BICLOO_TAKE_MIN + F.BICLOO_RETURN_MIN, note),
+                    legs.bike(st_a, st_b, "BIKESHARE", F.BIKESHARE_TAKE_MIN + F.BIKESHARE_RETURN_MIN, note),
                     legs.walk(st_b, d)]
         return [{"segments": [s for s in segments if s["distance_m"] >= 30 or s["mode"] != "WALK"]}]
 
@@ -193,67 +188,6 @@ class Planner:
             return [{"segments": [s for s in segments if s["distance_m"] >= 30]}]
         return [{"segments": [legs.carpool(o, d)], "base_notes": ["Pickup at your start point (no carpool area nearby)"]}]
 
-    async def _train(self, ctx) -> list[dict]:
-        o, d, prefs = ctx["origin"], ctx["destination"], ctx["prefs"]
-        if "TRAIN" not in ctx["allowed"] or ctx["straight"] < F.TRAIN_MIN_M:
-            return []
-        try:
-            near_o, near_d = await asyncio.gather(
-                self.client.train_stations(o, F.TRAIN_STATION_RADIUS_M),
-                self.client.train_stations(d, F.TRAIN_STATION_RADIUS_M),
-            )
-        except TransportError as exc:
-            if exc.code == "SNCF_NOT_CONFIGURED":
-                ctx["warnings"].append("Train journeys disabled: no SNCF API token configured (see README).")
-            else:
-                ctx["warnings"].append(f"SNCF data unavailable ({exc.code}).")
-            return []
-        if not near_o or not near_d or near_o[0]["id"] == near_d[0]["id"]:
-            return []
-
-        st_o, st_d = near_o[0], near_d[0]
-        place_o = legs.place(st_o["name"], st_o["lat"], st_o["lon"])
-        place_d = legs.place(st_d["name"], st_d["lat"], st_d["lon"])
-        bike_ok = "BIKE" in ctx["allowed"] and prefs["has_own_bike"]
-
-        access = self._local_legs(ctx, o, place_o, ctx["depart"], bike_ok)
-        access_min = sum(s["duration_min"] + s["wait_min"] for s in access)
-        try:
-            trains = await self.client.train_journeys(
-                st_o["id"], st_d["id"], ctx["depart"] + timedelta(minutes=access_min + F.TRAIN_BUFFER_MIN)
-            )
-        except TransportError as exc:
-            ctx["warnings"].append(f"SNCF journeys unavailable ({exc.code}).")
-            return []
-
-        took_bike = any(s["mode"] == "BIKE" for s in access)  # your bike travels with you on the train
-        out = []
-        for sncf_journey in trains[:2]:
-            train_segments = legs.train(sncf_journey)
-            arrival = train_segments[-1]["_fixed_arrival"]
-            egress = self._local_legs(ctx, place_d, d, arrival, took_bike)
-            out.append({"segments": [dict(s) for s in access] + train_segments + egress})
-        return out
-
-    def _local_legs(self, ctx, a: dict, b: dict, when: datetime, bike_ok: bool) -> list[dict]:
-        """Best way to cover a short distance (to or from a station): walk, own bike or transit."""
-        est = street_estimate_m(a, b)
-        if est < 30:
-            return []
-        options = []
-        if est <= ctx["prefs"]["max_walk_m"] * 1.5:
-            options.append([legs.walk(a, b)])
-        if bike_ok and est <= F.BIKE_ONLY_MAX_M:
-            options.append([legs.bike(a, b, extra_min=F.BIKE_PARK_MIN)])
-        index, modes = ctx["index"], ctx["allowed"] & set(F.TRANSIT_MODES)
-        if index is not None and modes:
-            found = search(index, a, b, when, modes, ctx["prefs"]["max_walk_m"], max_results=1)
-            if found:
-                options.append(legs.transit(index, found[0], a, b))
-        if not options:
-            return [legs.walk(a, b)]
-        return min(options, key=lambda segs: sum(s["duration_min"] + s["wait_min"] for s in segs))
-
     # ------------------------------------------------------------ IGN refinement
     async def _refine_with_ign(self, journeys: list[dict], warnings: list[str]) -> None:
         jobs: dict[tuple, list[dict]] = {}
@@ -284,8 +218,9 @@ class Planner:
                 extra = s.get("_extra_min", 0)
                 if s["mode"] == "WALK":
                     s["duration_min"] = route["duration_s"] / 60
-                elif s["mode"] in ("BIKE", "BICLOO"):
-                    s["duration_min"] = route["distance_m"] / F.BIKE_M_PER_MIN + extra
+                elif s["mode"] in ("BIKE", "BIKESHARE"):
+                    speed = F.EBIKE_M_PER_MIN if s["mode"] == "BIKESHARE" else F.BIKE_M_PER_MIN
+                    s["duration_min"] = route["distance_m"] / speed + extra
                 else:  # CARPOOL: IGN car route
                     s["duration_min"] = route["duration_s"] / 60 + extra
                 s["source"] = "ign"

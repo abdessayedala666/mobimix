@@ -26,7 +26,6 @@ services:
     environment:
       MONGO_URI: mongodb://mongo:27017
       MONGO_DB: transport_db
-      SNCF_API_TOKEN: ${SNCF_API_TOKEN:-}
       GTFS_CACHE_DIR: /data/gtfs
     volumes:
       - gtfs_cache:/data/gtfs

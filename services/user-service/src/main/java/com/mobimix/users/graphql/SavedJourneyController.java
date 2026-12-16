@@ -41,7 +41,7 @@ public class SavedJourneyController {
         }
         return journeys.save(new SavedJourney(null, userId, input.title(), input.originLabel(),
                 input.destinationLabel(), input.modes(), input.durationMin(), input.costEur(), input.co2Grams(),
-                input.transfers(), input.journeyRef(), Instant.now()));
+                input.transfers(), input.journeyRef(), Inputs.checkDetails(input.details()), Instant.now()));
     }
 
     @MutationMapping

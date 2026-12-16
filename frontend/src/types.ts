@@ -1,7 +1,7 @@
-export type Mode = "WALK" | "BIKE" | "BICLOO" | "BUS" | "TRAM" | "BOAT" | "TRAIN" | "CARPOOL";
+export type Mode = "WALK" | "BIKE" | "BIKESHARE" | "BUS" | "TRAM" | "BOAT" | "CARPOOL";
 export type Priority = "BALANCED" | "FASTEST" | "CHEAPEST" | "GREENEST" | "COMFORTABLE";
 
-export const ALL_MODES: Mode[] = ["WALK", "BIKE", "BICLOO", "BUS", "TRAM", "BOAT", "TRAIN", "CARPOOL"];
+export const ALL_MODES: Mode[] = ["WALK", "BIKE", "BIKESHARE", "BUS", "TRAM", "BOAT", "CARPOOL"];
 export const PRIORITIES: Priority[] = ["BALANCED", "FASTEST", "CHEAPEST", "GREENEST", "COMFORTABLE"];
 
 export interface Point {
@@ -109,6 +109,7 @@ export interface SavedJourney {
   co2Grams: number;
   transfers: number;
   journeyRef?: string | null;
+  details?: string | null; // the full Journey as JSON
   createdAt: string;
 }
 
@@ -127,6 +128,7 @@ export interface SearchEntry {
   resultCount: number;
   bestTitle: string | null;
   bestDurationMin: number | null;
+  details?: string | null; // the best Journey found, as JSON
   searchedAt: string;
 }
 

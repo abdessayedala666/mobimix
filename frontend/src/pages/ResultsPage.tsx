@@ -6,16 +6,17 @@ import { useAuth } from "../auth/AuthContext";
 import { JourneyDrawer } from "../components/JourneyDrawer";
 import { LineBadge } from "../components/ModeIcon";
 import { BADGES, MODE_META, PRIORITY_META, co2, date, distance, duration, euros, time } from "../format";
+import { frMessage, frPlace, frTitle } from "../fr";
 import type { Journey, SearchResponse } from "../types";
 
 type Sort = "score" | "duration" | "cost" | "co2";
 const SORTS: { key: Sort; label: string }[] = [
-  { key: "score", label: "Best for you" },
-  { key: "duration", label: "Fastest" },
-  { key: "cost", label: "Cheapest" },
-  { key: "co2", label: "Greenest" },
+  { key: "score", label: "Pour vous" },
+  { key: "duration", label: "Rapide" },
+  { key: "cost", label: "Moins cher" },
+  { key: "co2", label: "Écologique" },
 ];
-const PUBLIC = new Set(["BUS", "TRAM", "BOAT", "TRAIN"]);
+const PUBLIC = new Set(["BUS", "TRAM", "BOAT"]);
 
 function sortJourneys(journeys: Journey[], sort: Sort): Journey[] {
   const value = (j: Journey) =>
@@ -23,17 +24,17 @@ function sortJourneys(journeys: Journey[], sort: Sort): Journey[] {
   return [...journeys].sort((a, b) => value(a) - value(b) || a.summary.duration_min - b.summary.duration_min);
 }
 
-/** One line telling where the journey really starts: "6 min walk, then Tram 1 at Gare Sud, 14:05". */
+/** One line telling where the journey really starts: "6 min à pied, puis Tram 1 à l'arrêt Gare Sud, 14:05". */
 function boarding(j: Journey): string {
   const i = j.segments.findIndex((s) => s.mode !== "WALK");
-  if (i < 0) return `Walk ${distance(j.summary.walk_m)} all the way`;
+  if (i < 0) return `${distance(j.summary.walk_m)} à pied`;
   const s = j.segments[i];
   const walk = j.segments.slice(0, i).reduce((t, w) => t + w.duration_min, 0);
   const what = `${MODE_META[s.mode].label}${s.line && PUBLIC.has(s.mode) ? " " + s.line.name : ""}`;
-  const lead = walk > 0 ? `${walk} min walk, then ` : "";
-  const text = PUBLIC.has(s.mode) ? `${lead}${what} at ${s.start.name}, ${time(s.departure)}` : `${lead}${what} from ${s.start.name}`;
+  const lead = walk > 0 ? `${walk} min à pied, puis ` : "";
+  const text = PUBLIC.has(s.mode) ? `${lead}${what} à l'arrêt ${s.start.name}, ${time(s.departure)}` : `${lead}${what} · ${frPlace(s.start.name)}`;
   const changes = j.summary.transfers;
-  return changes > 0 ? `${text} · ${changes} change${changes > 1 ? "s" : ""}` : text;
+  return changes > 0 ? `${text} · ${changes} changement${changes > 1 ? "s" : ""}` : text;
 }
 
 export function ResultsPage() {
@@ -66,6 +67,7 @@ export function ResultsPage() {
         co2Grams: j.summary.co2_g,
         transfers: j.summary.transfers,
         journeyRef: j.id,
+        details: JSON.stringify(j),
       });
       setSaved((s) => ({ ...s, [j.id]: "saved" }));
     } catch (e) {
@@ -77,9 +79,9 @@ export function ResultsPage() {
   if (!search) {
     return (
       <div className="narrow empty">
-        <p>This search is no longer available. Results are kept only in the tab where you searched.</p>
+        <p>Cette recherche n'est plus disponible. Les résultats sont gardés seulement dans l'onglet de la recherche.</p>
         <Link to="/" className="primary-button">
-          New search
+          Nouvelle recherche
         </Link>
       </div>
     );
@@ -89,14 +91,14 @@ export function ResultsPage() {
     <div className="narrow">
       <header className="results-head">
         <Link to="/" className="pill pill--plain">
-          ← Change
+          ← Modifier
         </Link>
         <div>
           <h1>
             {search.origin.label} → {search.destination.label}
           </h1>
           <p className="muted">
-            {date(search.departure_time)}, from {time(search.departure_time)} · {PRIORITY_META[search.preferences.priority].label}
+            {date(search.departure_time)}, à partir de {time(search.departure_time)} · {PRIORITY_META[search.preferences.priority].label}
           </p>
         </div>
       </header>
@@ -104,7 +106,7 @@ export function ResultsPage() {
       {search.warnings.length > 0 && (
         <ul className="notice">
           {search.warnings.map((w) => (
-            <li key={w}>{w}</li>
+            <li key={w}>{frMessage(w)}</li>
           ))}
         </ul>
       )}
@@ -116,11 +118,11 @@ export function ResultsPage() {
             {s.label}
           </button>
         ))}
-        <span className="muted sortbar__count">{journeys.length} options</span>
+        <span className="muted sortbar__count">{journeys.length} trajet{journeys.length > 1 ? "s" : ""}</span>
       </div>
 
       {journeys.length === 0 ? (
-        <p className="empty">No journey found. Try allowing more modes in the search options.</p>
+        <p className="empty">Aucun trajet trouvé. Autorisez plus de modes dans les options de recherche.</p>
       ) : (
         <ul className="result-list">
           {journeys.map((j) => {
@@ -140,7 +142,7 @@ export function ResultsPage() {
                   </span>
                   <span className="result__main">
                     <span className="result__title">
-                      {j.title}
+                      {frTitle(j.title)}
                       {badge && (
                         <span className="badge" style={{ color: badge.color }}>
                           {badge.label}
@@ -172,10 +174,16 @@ export function ResultsPage() {
       {open && (
         <JourneyDrawer
           journey={open}
-          from={search.origin.label ?? "Start"}
-          to={search.destination.label ?? "Destination"}
-          saveState={saved[open.id] ?? "idle"}
-          onSave={() => save(open)}
+          from={search.origin.label ?? "Départ"}
+          to={search.destination.label ?? "Arrivée"}
+          footer={
+            <>
+              <button className="primary-button" onClick={() => save(open)} disabled={saved[open.id] === "saving" || saved[open.id] === "saved"}>
+                {saved[open.id] === "saved" ? "✓ Enregistré" : saved[open.id] === "saving" ? "Enregistrement…" : "Enregistrer ce trajet"}
+              </button>
+              {saved[open.id] === "login" && <span className="hint">Connectez-vous pour enregistrer un trajet.</span>}
+            </>
+          }
           onClose={close}
         />
       )}

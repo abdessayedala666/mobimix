@@ -17,7 +17,7 @@ const PATHS: Record<Mode, JSX.Element> = {
       <path d="M6 16 9.8 9h5.4L18 16M9.8 9l3 7H6M15.2 9 14.4 6.5h-2" />
     </>
   ),
-  BICLOO: (
+  BIKESHARE: (
     <>
       <circle cx="6" cy="15" r="3.3" />
       <circle cx="18" cy="15" r="3.3" />
@@ -43,12 +43,6 @@ const PATHS: Record<Mode, JSX.Element> = {
       <path d="M3 13.6h18l-2.6 5H5.6z" />
       <path d="M7.6 13.6V9.2h7l2.2 4.4M12 9.2V6.4" />
       <path d="M2.5 21.6c1.6-1.4 3.4-1.4 5 0s3.4 1.4 5 0 3.4-1.4 5 0 3 1.2 4 .4" />
-    </>
-  ),
-  TRAIN: (
-    <>
-      <rect x="6" y="2.8" width="12" height="14.6" rx="4" />
-      <path d="M6 9.6h12M9 13.6h.01M15 13.6h.01M8.4 21.6l2-4.2M15.6 21.6l-2-4.2" />
     </>
   ),
   CARPOOL: (
@@ -84,7 +78,7 @@ export function ModeGlyph({ mode, size = 20, color = "currentColor" }: { mode: M
 /** Roundel for a segment: the line number in its Naolib colours, or the mode glyph. */
 export function LineBadge({ segment }: { segment: Segment }) {
   const line = segment.line;
-  if (line && (segment.source === "gtfs" || segment.mode === "TRAIN")) {
+  if (line && segment.source === "gtfs") {
     const shape = segment.mode === "TRAM" ? "roundel roundel--tram" : "roundel";
     return (
       <span className={shape} style={{ background: line.color, color: line.text_color }} title={line.headsign ?? ""}>

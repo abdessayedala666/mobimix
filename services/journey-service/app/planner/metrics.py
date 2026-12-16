@@ -5,38 +5,19 @@ from datetime import datetime, timedelta
 from app.planner import factors as F
 
 
-def schedule(segments: list[dict], depart: datetime) -> datetime | None:
-    """Give every segment a departure / arrival time. Returns the journey start time,
-    or None when a fixed train departure cannot be reached."""
-    start = depart
-    fixed = next((i for i, s in enumerate(segments) if s.get("_fixed_departure")), None)
-    if fixed is not None:
-        # leave home later rather than wait at the station
-        before = sum(s["duration_min"] + s["wait_min"] for s in segments[:fixed])
-        latest = segments[fixed]["_fixed_departure"] - timedelta(minutes=before + F.TRAIN_BUFFER_MIN)
-        start = max(depart, latest)
-
-    t = start
+def schedule(segments: list[dict], depart: datetime) -> datetime:
+    """Give every segment a departure / arrival time. Returns the journey start time."""
+    t = depart
     for s in segments:
-        if s.get("_fixed_departure"):
-            if s["_fixed_departure"] < t:
-                return None
-            s["wait_min"] = (s["_fixed_departure"] - t).total_seconds() / 60
-            s["departure"], s["arrival"] = s["_fixed_departure"], s["_fixed_arrival"]
-        else:
-            s["departure"] = t + timedelta(minutes=s["wait_min"])
-            s["arrival"] = s["departure"] + timedelta(minutes=s["duration_min"])
+        s["departure"] = t + timedelta(minutes=s["wait_min"])
+        s["arrival"] = s["departure"] + timedelta(minutes=s["duration_min"])
         t = s["arrival"]
-    return start
+    return depart
 
 
-def bicloo_price(minutes: float, fares: dict) -> float:
-    tiers = fares["tiers"]
-    for tier in tiers:
-        if minutes <= tier["up_to_min"]:
-            return tier["eur"]
-    extra = fares.get("extra_per_30_min_eur") or 0
-    return tiers[-1]["eur"] + math.ceil((minutes - tiers[-1]["up_to_min"]) / 30) * extra
+def bikeshare_price(minutes: float, fare: dict) -> float:
+    """Unlock fee + price per started minute."""
+    return fare["unlock_eur"] + math.ceil(minutes) * fare["per_min_eur"]
 
 
 def apply_costs_and_co2(segments: list[dict], fares: dict, co2: dict) -> list[str]:
@@ -60,19 +41,10 @@ def apply_costs_and_co2(segments: list[dict], fares: dict, co2: dict) -> list[st
     for s in segments:
         km = s["distance_m"] / 1000
         mode = s["mode"]
-        if mode == "BICLOO":
-            s["cost_eur"] = bicloo_price(s["duration_min"], fares["bicloo_pay_as_you_go"])
+        if mode == "BIKESHARE":
+            s["cost_eur"] = bikeshare_price(s["duration_min"] - F.BIKESHARE_TAKE_MIN, fares["bikeshare"])
         elif mode == "CARPOOL":
             s["cost_eur"] = km * F.CARPOOL_EUR_PER_KM
-        elif s["source"] == "sncf":
-            if s.get("_fare_eur") is None:
-                s["cost_eur"] = km * F.TRAIN_EUR_PER_KM
-                notes.append(f"Train fare estimated at {F.TRAIN_EUR_PER_KM} €/km (no fare in the SNCF answer)")
-            else:
-                s["cost_eur"] = s["_fare_eur"]
-
-        if s["source"] == "sncf" and s.get("co2_g") is not None:
-            continue  # real value from SNCF
         factor_mode = F.BOAT_FALLBACK_MODE if mode == "BOAT" else mode
         s["co2_g"] = km * co2.get(factor_mode, F.DEFAULT_CO2.get(factor_mode, 0))
     return sorted(set(notes))
@@ -82,9 +54,9 @@ def summarize(segments: list[dict], start: datetime) -> dict:
     arrival = segments[-1]["arrival"]
     duration = (arrival - start).total_seconds() / 60
     walk_m = sum(s["distance_m"] for s in segments if s["mode"] == "WALK")
-    bike_m = sum(s["distance_m"] for s in segments if s["mode"] in ("BIKE", "BICLOO"))
+    bike_m = sum(s["distance_m"] for s in segments if s["mode"] in ("BIKE", "BIKESHARE"))
     walk_min = sum(s["duration_min"] for s in segments if s["mode"] == "WALK")
-    bike_min = sum(s["duration_min"] for s in segments if s["mode"] in ("BIKE", "BICLOO"))
+    bike_min = sum(s["duration_min"] for s in segments if s["mode"] in ("BIKE", "BIKESHARE"))
     wait_min = sum(s["wait_min"] for s in segments)
     vehicles = [s for s in segments if s["mode"] in F.VEHICLE_MODES]
     transfers = max(0, len(vehicles) - 1)
@@ -117,8 +89,8 @@ def summarize(segments: list[dict], start: datetime) -> dict:
 
 
 def title(segments: list[dict]) -> str:
-    names = {"WALK": "Walk", "BIKE": "Bike", "BICLOO": "Bicloo", "BUS": "Bus", "TRAM": "Tram",
-             "BOAT": "Navibus", "TRAIN": "Train", "CARPOOL": "Carpool"}
+    names = {"WALK": "Walk", "BIKE": "Bike", "BIKESHARE": "Voi", "BUS": "Bus", "TRAM": "Tram",
+             "BOAT": "Navibus", "CARPOOL": "Carpool"}
     parts = []
     for s in segments:
         if s["mode"] == "WALK":

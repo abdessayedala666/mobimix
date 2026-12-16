@@ -20,12 +20,12 @@ export function App() {
           <Route path="/mixer" element={<Navigate to="/" replace />} />
           <Route path="/preferences" element={<Navigate to="/" replace />} />
           <Route path="/carnet" element={<Navigate to="/saved" replace />} />
-          <Route path="*" element={<p className="empty">This page does not exist.</p>} />
+          <Route path="*" element={<p className="empty">Cette page n'existe pas.</p>} />
         </Routes>
       </main>
       <footer className="footer">
-        <span>MobiMix · university project, Nantes</span>
-        <span>Data: Nantes Métropole Open Data · Naolib · IGN · SNCF · ADEME</span>
+        <span>MobiMix · projet universitaire, Nantes</span>
+        <span>Données : Nantes Métropole Open Data · Naolib · IGN · Voi · ADEME</span>
       </footer>
     </div>
   );

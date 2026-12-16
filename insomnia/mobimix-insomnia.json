@@ -37,6 +37,30 @@
       }
     },
     {
+      "_id": "env_local",
+      "_type": "environment",
+      "parentId": "env_base",
+      "name": "MobiMix (localhost)",
+      "data": {
+        "base_url": "http://localhost:8080",
+        "token": "",
+        "gare_lat": 47.2177,
+        "gare_lon": -1.5417,
+        "trentemoult_lat": 47.1952,
+        "trentemoult_lon": -1.5791
+      },
+      "dataPropertyOrder": {
+        "&": [
+          "base_url",
+          "token",
+          "gare_lat",
+          "gare_lon",
+          "trentemoult_lat",
+          "trentemoult_lon"
+        ]
+      }
+    },
+    {
       "_id": "jar_mobimix",
       "_type": "cookie_jar",
       "parentId": "wrk_mobimix",
@@ -119,8 +143,8 @@
       "_id": "req_04",
       "_type": "request",
       "parentId": "fld_journey",
-      "name": "Search · Commerce → Clisson (carpool / train)",
-      "description": "Train legs appear only when SNCF_API_TOKEN is set.",
+      "name": "Search · Commerce → Clisson (carpool)",
+      "description": "",
       "method": "POST",
       "url": "{{ _.base_url }}/api/journeys/search",
       "parameters": [],
@@ -157,7 +181,7 @@
       "authentication": {},
       "body": {
         "mimeType": "application/json",
-        "text": "{\n  \"origin\": {\n    \"label\": \"Gare de Nantes\",\n    \"lat\": 47.2177,\n    \"lon\": -1.5417\n  },\n  \"destination\": {\n    \"label\": \"Trentemoult\",\n    \"lat\": 47.1952,\n    \"lon\": -1.5791\n  },\n  \"preferences\": {\n    \"priority\": \"COMFORTABLE\",\n    \"allowed_modes\": [\n      \"WALK\",\n      \"TRAM\",\n      \"BOAT\"\n    ],\n    \"max_walk_m\": 1200,\n    \"has_own_bike\": false\n  }\n}"
+        "text": "{\n  \"origin\": {\n    \"label\": \"Gare de Nantes\",\n    \"lat\": 47.2177,\n    \"lon\": -1.5417\n  },\n  \"destination\": {\n    \"label\": \"Trentemoult\",\n    \"lat\": 47.1952,\n    \"lon\": -1.5791\n  },\n  \"departure_time\": \"2026-12-17T14:30:00+01:00\",\n  \"preferences\": {\n    \"priority\": \"COMFORTABLE\",\n    \"allowed_modes\": [\n      \"WALK\",\n      \"TRAM\",\n      \"BOAT\"\n    ],\n    \"max_walk_m\": 1200,\n    \"has_own_bike\": false\n  }\n}"
       },
       "metaSortKey": 5,
       "settingSendCookies": true,
@@ -391,7 +415,7 @@
       "_id": "req_19",
       "_type": "request",
       "parentId": "fld_transport",
-      "name": "Bicloo stations (real-time GBFS)",
+      "name": "Voi stations (real-time GBFS)",
       "description": "",
       "method": "GET",
       "url": "{{ _.base_url }}/api/transport/bike/stations?lat={{ _.gare_lat }}&lon={{ _.gare_lon }}&radius=600",
@@ -436,42 +460,10 @@
       "settingStoreCookies": true
     },
     {
-      "_id": "req_22",
-      "_type": "request",
-      "parentId": "fld_transport",
-      "name": "Train stations (SNCF, needs token)",
-      "description": "",
-      "method": "GET",
-      "url": "{{ _.base_url }}/api/transport/train/stations?lat={{ _.gare_lat }}&lon={{ _.gare_lon }}&radius=3000",
-      "parameters": [],
-      "headers": [],
-      "authentication": {},
-      "body": {},
-      "metaSortKey": 22,
-      "settingSendCookies": true,
-      "settingStoreCookies": true
-    },
-    {
-      "_id": "req_23",
-      "_type": "request",
-      "parentId": "fld_transport",
-      "name": "Train journeys (SNCF, needs token)",
-      "description": "Nantes → Clisson. Station ids come from 'Train stations'.",
-      "method": "GET",
-      "url": "{{ _.base_url }}/api/transport/train/journeys?from=stop_area:SNCF:87481002&to=stop_area:SNCF:87481614&datetime=2026-12-15T08:00:00%2B01:00",
-      "parameters": [],
-      "headers": [],
-      "authentication": {},
-      "body": {},
-      "metaSortKey": 23,
-      "settingSendCookies": true,
-      "settingStoreCookies": true
-    },
-    {
       "_id": "req_24",
       "_type": "request",
       "parentId": "fld_transport",
-      "name": "Fares (Naolib GTFS + Bicloo)",
+      "name": "Fares (Naolib GTFS + Voi)",
       "description": "",
       "method": "GET",
       "url": "{{ _.base_url }}/api/transport/fares",
@@ -560,7 +552,7 @@
       "_type": "request",
       "parentId": "fld_user",
       "name": "register",
-      "description": "",
+      "description": "Saves the token automatically (Scripts > After-response): the requests that need a login then work directly.",
       "method": "POST",
       "url": "{{ _.base_url }}/graphql",
       "parameters": [],
@@ -577,14 +569,15 @@
       },
       "metaSortKey": 29,
       "settingSendCookies": true,
-      "settingStoreCookies": true
+      "settingStoreCookies": true,
+      "afterResponseScript": "// Keeps the token, so \"me\", \"saveJourney\"... work without copying it\nconst body = insomnia.response.json();\nconst token = body.data && body.data.register && body.data.register.token;\nif (token) {\n  insomnia.environment.set(\"token\", token);\n}\n"
     },
     {
       "_id": "req_30",
       "_type": "request",
       "parentId": "fld_user",
       "name": "login",
-      "description": "",
+      "description": "Saves the token automatically (Scripts > After-response): the requests that need a login then work directly.",
       "method": "POST",
       "url": "{{ _.base_url }}/graphql",
       "parameters": [],
@@ -601,7 +594,8 @@
       },
       "metaSortKey": 30,
       "settingSendCookies": true,
-      "settingStoreCookies": true
+      "settingStoreCookies": true,
+      "afterResponseScript": "// Keeps the token, so \"me\", \"saveJourney\"... work without copying it\nconst body = insomnia.response.json();\nconst token = body.data && body.data.login && body.data.login.token;\nif (token) {\n  insomnia.environment.set(\"token\", token);\n}\n"
     },
     {
       "_id": "req_31",
@@ -701,7 +695,7 @@
       },
       "body": {
         "mimeType": "application/graphql",
-        "text": "{\n  \"query\": \"mutation Prefs($input: PreferencesInput!) {\\n  updatePreferences(input: $input) { priority allowedModes maxWalkMeters hasOwnBike }\\n}\",\n  \"variables\": {\n    \"input\": {\n      \"priority\": \"GREENEST\",\n      \"allowedModes\": [\n        \"WALK\",\n        \"BIKE\",\n        \"TRAM\",\n        \"BUS\",\n        \"BOAT\",\n        \"TRAIN\"\n      ],\n      \"maxWalkMeters\": 1200,\n      \"hasOwnBike\": true\n    }\n  }\n}"
+        "text": "{\n  \"query\": \"mutation Prefs($input: PreferencesInput!) {\\n  updatePreferences(input: $input) { priority allowedModes maxWalkMeters hasOwnBike }\\n}\",\n  \"variables\": {\n    \"input\": {\n      \"priority\": \"GREENEST\",\n      \"allowedModes\": [\n        \"WALK\",\n        \"BIKE\",\n        \"TRAM\",\n        \"BUS\",\n        \"BOAT\"\n      ],\n      \"maxWalkMeters\": 1200,\n      \"hasOwnBike\": true\n    }\n  }\n}"
       },
       "metaSortKey": 34,
       "settingSendCookies": true,

@@ -1,4 +1,5 @@
 // REST calls to the Journey Service (proxied under /api/journeys by Vite or nginx).
+import { frError } from "../fr";
 import type { GeocodeResult, Point, Preferences, Scoring, SearchResponse } from "../types";
 
 function errorMessage(body: unknown, status: number): string {
@@ -14,10 +15,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     response = await fetch(path, init);
   } catch {
-    throw new Error("Cannot reach the journey service. Is the backend running?");
+    throw new Error("Impossible de joindre le service. Vérifiez que l'application est lancée.");
   }
   const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(errorMessage(body, response.status));
+  if (!response.ok) throw new Error(frError(errorMessage(body, response.status)));
   return body as T;
 }
 

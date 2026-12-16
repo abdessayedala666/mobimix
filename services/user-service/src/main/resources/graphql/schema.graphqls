@@ -13,11 +13,11 @@ enum Priority {
 enum TransportMode {
   WALK
   BIKE
-  BICLOO
+  "Shared e-bikes (operator: Voi)"
+  BIKESHARE
   BUS
   TRAM
   BOAT
-  TRAIN
   CARPOOL
 }
 
@@ -48,6 +48,8 @@ type SavedJourney {
   co2Grams: Int!
   transfers: Int!
   journeyRef: String
+  "The full journey as JSON (every step), null for old entries"
+  details: String
   createdAt: String!
 }
 
@@ -67,6 +69,8 @@ type SearchEntry {
   "Title of the best journey found, e.g. Tram 1 + Navibus N1"
   bestTitle: String
   bestDurationMin: Int
+  "The best journey found, as JSON (every step), null for old entries"
+  details: String
   searchedAt: String!
 }
 
@@ -92,6 +96,7 @@ input SaveJourneyInput {
   co2Grams: Int!
   transfers: Int!
   journeyRef: String
+  details: String
 }
 
 input PlaceInput {
@@ -107,6 +112,7 @@ input RecordSearchInput {
   resultCount: Int!
   bestTitle: String
   bestDurationMin: Int
+  details: String
 }
 
 type Query {

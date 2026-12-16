@@ -3,7 +3,6 @@ external APIs directly)."""
 import asyncio
 import logging
 import time
-from datetime import datetime
 
 import httpx
 
@@ -79,10 +78,8 @@ class TransportClient:
         data, ok = await self._reference_data("/fares", F.DEFAULT_FARES)
         fares = {
             "naolib_ticket": data.get("naolib_ticket") or F.DEFAULT_FARES["naolib_ticket"],
-            "bicloo_pay_as_you_go": data.get("bicloo_pay_as_you_go") or F.DEFAULT_FARES["bicloo_pay_as_you_go"],
+            "bikeshare": data.get("bikeshare") or F.DEFAULT_FARES["bikeshare"],
         }
-        if not fares["bicloo_pay_as_you_go"].get("tiers"):
-            fares["bicloo_pay_as_you_go"] = F.DEFAULT_FARES["bicloo_pay_as_you_go"]
         return fares, ok
 
     async def co2_factors(self) -> tuple[dict, bool]:
@@ -108,10 +105,3 @@ class TransportClient:
 
     async def carpool_areas(self, p: dict, radius: int) -> list[dict]:
         return (await self._get("/carpool/areas", lat=p["lat"], lon=p["lon"], radius=radius))["results"]
-
-    async def train_stations(self, p: dict, radius: int) -> list[dict]:
-        return (await self._get("/train/stations", lat=p["lat"], lon=p["lon"], radius=radius))["results"]
-
-    async def train_journeys(self, from_id: str, to_id: str, when: datetime) -> list[dict]:
-        data = await self._get("/train/journeys", **{"from": from_id, "to": to_id, "datetime": when.isoformat()})
-        return data["results"]

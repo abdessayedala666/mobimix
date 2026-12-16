@@ -40,7 +40,7 @@ public class SearchHistoryController {
         String userId = CurrentUser.id(jwt);
         SearchEntry saved = history.save(new SearchEntry(null, userId, place(input.origin()),
                 place(input.destination()), input.priority(), Math.max(0, input.resultCount()),
-                input.bestTitle(), input.bestDurationMin(), Instant.now()));
+                input.bestTitle(), input.bestDurationMin(), Inputs.checkDetails(input.details()), Instant.now()));
 
         // keep the history short: drop everything after the newest MAX_HISTORY searches
         List<SearchEntry> all = history.findByUserIdOrderBySearchedAtDesc(userId);

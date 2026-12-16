@@ -96,29 +96,24 @@ export const toSeconds = (hms) => {
   return h * 3600 + m * 60 + s;
 };
 
-/** Today's date in Nantes, as a UTC-midnight timestamp. */
-export function todayInParis() {
-  const local = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" }).format(new Date());
-  return Date.parse(`${local}T00:00:00Z`);
+/**
+ * Reference week: the second week of the feed (the first one can still mix old and new timetables).
+ * It does not depend on the day of the import, so the same file always gives the same network: an
+ * import made just before the school holidays would otherwise lose the school lines.
+ */
+export function referenceDates(feedStart, feedEnd) {
+  const start = feedStart + 13 * DAY_MS <= feedEnd ? feedStart + 7 * DAY_MS : feedStart;
+  const firstDay = new Date(start).getUTCDay();
+  return Object.fromEntries(
+    Object.entries(DAY_TYPES).map(([dayType, weekday]) => [dayType, start + ((weekday - firstDay + 7) % 7) * DAY_MS]),
+  );
 }
 
-/** First Tuesday / Saturday / Sunday inside the feed validity, from today on. */
-export function referenceDates(feedStart, feedEnd, today) {
-  const result = {};
-  for (const [dayType, weekday] of Object.entries(DAY_TYPES)) {
-    const start = Math.max(today, feedStart);
-    let d = start + (((weekday - new Date(start).getUTCDay()) + 7) % 7) * DAY_MS;
-    if (d > feedEnd) d = feedStart + (((weekday - new Date(feedStart).getUTCDay()) + 7) % 7) * DAY_MS;
-    result[dayType] = d;
-  }
-  return result;
-}
-
-async function activeServices(archive, today) {
+async function activeServices(archive) {
   const calendar = await readObjects(archive, "calendar.txt");
   const starts = calendar.map((r) => parseDate(r.start_date));
   const ends = calendar.map((r) => parseDate(r.end_date));
-  const ref = referenceDates(Math.min(...starts), Math.max(...ends), today);
+  const ref = referenceDates(Math.min(...starts), Math.max(...ends));
 
   const services = Object.fromEntries(Object.keys(ref).map((dt) => [dt, new Set()]));
   calendar.forEach((row, i) => {
@@ -158,12 +153,12 @@ async function parseFares(archive) {
 
 // ---------------------------------------------------------------- main parser
 
-export async function parseGtfs(zipPath, today = todayInParis()) {
+export async function parseGtfs(zipPath) {
   const archive = await openZip(zipPath);
   try {
     const routes = Object.fromEntries((await readObjects(archive, "routes.txt")).map((r) => [r.route_id, r]));
     const { byRoute: faresByRoute, defaultFare } = await parseFares(archive);
-    const { services, refIso } = await activeServices(archive, today);
+    const { services, refIso } = await activeServices(archive);
 
     // stops: map every quay to its parent "stop place" (one logical stop per name)
     const stopsRaw = Object.fromEntries((await readObjects(archive, "stops.txt")).map((r) => [r.stop_id, r]));

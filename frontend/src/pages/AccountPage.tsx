@@ -17,22 +17,22 @@ export function AccountPage() {
     return (
       <div className="small">
         <header className="page-head">
-          <h1>Account</h1>
+          <h1>Mon compte</h1>
         </header>
         <dl className="profile">
-          <dt>Name</dt>
+          <dt>Nom</dt>
           <dd>{user.displayName}</dd>
-          <dt>Email</dt>
+          <dt>E-mail</dt>
           <dd>{user.email}</dd>
-          <dt>Member since</dt>
-          <dd>{new Date(user.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</dd>
+          <dt>Membre depuis</dt>
+          <dd>{new Date(user.createdAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</dd>
         </dl>
         <div className="actions">
           <Link to="/saved" className="primary-button">
-            Saved journeys
+            Trajets enregistrés
           </Link>
           <button className="ghost-button" onClick={logout}>
-            Log out
+            Se déconnecter
           </button>
         </div>
       </div>
@@ -57,30 +57,30 @@ export function AccountPage() {
   return (
     <div className="small">
       <header className="page-head">
-        <h1>{mode === "login" ? "Log in" : "Create an account"}</h1>
-        <p>Keep your preferences and saved journeys on every device.</p>
+        <h1>{mode === "login" ? "Se connecter" : "Créer un compte"}</h1>
+        <p>Retrouvez vos préférences et vos trajets sur tous vos appareils.</p>
       </header>
       <form className="form" onSubmit={submit}>
         <div className="segmented segmented--full" role="tablist">
           <button type="button" role="tab" aria-selected={mode === "login"} className={mode === "login" ? "is-on" : ""} onClick={() => setMode("login")}>
-            Log in
+            Se connecter
           </button>
           <button type="button" role="tab" aria-selected={mode === "register"} className={mode === "register" ? "is-on" : ""} onClick={() => setMode("register")}>
-            Sign up
+            Créer un compte
           </button>
         </div>
         {mode === "register" && (
           <label>
-            Name <span className="muted">(optional)</span>
+            Nom <span className="muted">(facultatif)</span>
             <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="nickname" />
           </label>
         )}
         <label>
-          Email
+          E-mail
           <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
         </label>
         <label>
-          Password
+          Mot de passe
           <input
             type="password"
             required
@@ -92,7 +92,7 @@ export function AccountPage() {
         </label>
         {error && <p className="form-error">{error}</p>}
         <button className="primary-button" disabled={busy}>
-          {busy ? "One moment…" : mode === "login" ? "Log in" : "Create account"}
+          {busy ? "Un instant…" : mode === "login" ? "Se connecter" : "Créer mon compte"}
         </button>
       </form>
     </div>

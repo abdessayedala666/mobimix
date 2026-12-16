@@ -69,11 +69,14 @@ def test_one_ticket_covers_transfer_and_comfort():
     assert summary["modes"] == ["TRAM", "BUS"]
 
 
-def test_bicloo_price_tiers():
-    fares = F.DEFAULT_FARES["bicloo_pay_as_you_go"]
-    assert metrics.bicloo_price(20, fares) == 0.75
-    assert metrics.bicloo_price(45, fares) == 1.25
-    assert metrics.bicloo_price(100, fares) == 2.25 + 2.0  # one extra half hour
+def test_bikeshare_price_per_started_minute():
+    assert metrics.bikeshare_price(10, {"unlock_eur": 0.0, "per_min_eur": 0.21}) == 2.10  # example given by Naolib
+    assert metrics.bikeshare_price(9.2, {"unlock_eur": 1.0, "per_min_eur": 0.2}) == 3.0
+
+
+def test_shared_ebike_is_faster_than_own_bike():
+    a, b = {"name": "a", "lat": 47.21, "lon": -1.55}, {"name": "b", "lat": 47.23, "lon": -1.55}
+    assert legs.bike(a, b, "BIKESHARE")["duration_min"] < legs.bike(a, b)["duration_min"]
 
 
 def _journey(duration, cost, co2, comfort, transfers=0, mode="BUS"):

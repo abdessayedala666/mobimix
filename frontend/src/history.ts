@@ -1,7 +1,7 @@
 // Search history: kept in the user's account (User Service, GraphQL) when logged in,
 // otherwise on this device (localStorage), the same way as the search options.
 import * as users from "./api/users";
-import type { SearchEntry, SearchResponse } from "./types";
+import type { Journey, SearchEntry, SearchResponse } from "./types";
 
 const DEVICE_KEY = "mobimix.history";
 const MAX = 50;
@@ -27,6 +27,7 @@ function summarize(result: SearchResponse): Omit<SearchEntry, "id" | "searchedAt
     resultCount: result.journeys.length,
     bestTitle: best?.title ?? null,
     bestDurationMin: best ? Math.round(best.summary.duration_min) : null,
+    details: best ? JSON.stringify(best) : null,
   };
 }
 
@@ -54,6 +55,17 @@ export async function removeFromHistory(token: string | null, id: string): Promi
 export async function clearHistory(token: string | null): Promise<void> {
   if (token) await users.clearSearchHistory(token);
   else localStorage.removeItem(DEVICE_KEY);
+}
+
+/** The stored journey with all its steps, or null when the entry is too old to have them. */
+export function parseDetails(details?: string | null): Journey | null {
+  if (!details) return null;
+  try {
+    const journey = JSON.parse(details) as Journey;
+    return Array.isArray(journey.segments) && journey.segments.length ? journey : null;
+  } catch {
+    return null;
+  }
 }
 
 /** The newest searches, one per route (same start and destination shown once). */

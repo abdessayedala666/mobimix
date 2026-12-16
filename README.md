@@ -1,6 +1,6 @@
 # MobiMix: multimodal journeys in Nantes
 
-MobiMix compares every way to get across Nantes Métropole: walking, your own bike, Bicloo bike share, bus, tram, Navibus boats, regional trains and carpooling. It ranks journeys by time, price, CO₂ and comfort. All data comes from real public APIs.
+MobiMix compares every way to get across Nantes Métropole: walking, your own bike, shared Voi e-bikes, bus, tram, Navibus boats and carpooling. It ranks journeys by time, price, CO₂ and comfort. All data comes from real public APIs.
 
 University project: 3 microservices in 3 languages, REST and GraphQL, MongoDB, Docker Compose.
 
@@ -14,7 +14,7 @@ The diagram is also available as a vector file: [docs/architecture.svg](docs/arc
 |---|---|---|---|
 | `frontend` | React 19, TypeScript, Vite, served by nginx | port **8080** (the only public port) | The UI, plus the reverse proxy to the three services |
 | `journey-service` | Python 3.12, FastAPI | REST `/api/journeys` | Builds candidate journeys from all modes, computes cost and CO₂, scores and ranks them |
-| `transport-data-service` | Node 22, Express.js | REST `/api/transport` | Fetches and caches all external data: Naolib GTFS, bikes, carpool areas, geocoding, routing, trains, fares, CO₂ |
+| `transport-data-service` | Node 22, Express.js | REST `/api/transport` | Fetches and caches all external data: Naolib GTFS, bikes, carpool areas, geocoding, routing, fares, CO₂ |
 | `user-service` | Java 21, Spring Boot 4, Spring for GraphQL | GraphQL `/graphql` | Accounts (BCrypt + JWT), preferences, saved journeys, search history |
 | `mongo` | MongoDB 7 | internal only | Two databases: `transport_db` (transport service) and `user_db` (user service) |
 
@@ -28,10 +28,9 @@ How the services talk to each other:
 
 | Source | Used for | Key |
 |---|---|---|
-| Nantes Métropole Open Data | Naolib GTFS (tram, bus, Navibus), bike parks, carpool areas, Bicloo fares | none |
-| Bicloo GBFS | Bike-share stations and live availability | none |
+| Nantes Métropole Open Data | Naolib GTFS (tram, bus, Navibus), bike parks, carpool areas | none |
+| Voi GBFS ([official feed](https://transport.data.gouv.fr/datasets/gbfs-nantes)) | Shared e-bike stations, live availability, price per minute | none |
 | IGN Géoplateforme | Address search (geocoding) and walk/car routing | none |
-| SNCF API (Navitia) | Regional trains (TER) | free token, optional |
 | ADEME Impact CO₂ | CO₂ per km for each mode | none |
 
 ## Run it
@@ -39,7 +38,7 @@ How the services talk to each other:
 You need Docker with Compose v2.
 
 ```bash
-cp .env.example .env        # optional: add your SNCF token here
+cp .env.example .env        # optional: set your own JWT secret
 docker compose up --build   # first start: about 1 min to import the GTFS data
 ```
 
@@ -51,15 +50,15 @@ To stop:
 docker compose down         # add -v to also delete the MongoDB and GTFS volumes
 ```
 
-**SNCF token (optional, free).** Create one at https://numerique.sncf.com/startup/api/ and put it in `.env` as `SNCF_API_TOKEN=...`. Without it the app still works: train journeys are skipped, and the results page says so.
-
 ## Using the app
 
-- **Plan:** type a start and a destination and pick from the suggestions. Choose *Leave now* or *Leave at*, and what matters most (*Balanced*, *Fastest*, *Cheapest*, *Greenest* or *Comfortable*). Then press **Search**. The *Try* buttons run ready-made examples.
+The interface is in French. The APIs, their documentation and Insomnia are in English; everything the services send is translated in `frontend/src/fr.ts`.
+
+- **Itinéraire:** type a start and a destination and pick from the suggestions. Choose *Partir maintenant* or *Partir à*, and what matters most (*Équilibré*, *Rapide*, *Économique*, *Écologique* or *Confortable*). Then press **Rechercher**. The *Essayer* buttons run ready-made examples.
 - **Options** (under the search bar):
   - **Modes:** the transport modes allowed in the results.
-  - **Max walk:** the longest walking leg you accept.
-  - **Own bike:** turns on bike legs; without it, only Bicloo is used for cycling.
+  - **Marche max.:** the longest walking leg you accept.
+  - **Mon vélo:** turns on bike legs; without it, only shared Voi bikes are used for cycling.
 
   Options are remembered on the device. When you are logged in they are also saved to your account in the user service.
 - **Results:** one line per journey, showing:
@@ -70,18 +69,19 @@ docker compose down         # add -v to also delete the MongoDB and GTFS volumes
   - CO₂.
 
   Click a line to open the full step-by-step details in a side panel.
-- **Recent searches:** under the *Try* buttons, the home page shows your last three routes, each with a **Search again** button.
-- **History:** every search you made (the last 50), with the best result found, when you searched, **Search again** and **Remove**. When you're logged in, the history is stored in your account by the user service (`user_db.search_history`). When you're logged out, it's kept on the device.
-- **Saved:** log in to save journeys and find them again on any device.
+- **Recherches récentes:** under the *Essayer* buttons, the home page shows your last three routes, each with a **Rechercher à nouveau** button.
+- **Historique:** every search you made (the last 50), with the best result found, when you searched, **Rechercher à nouveau** and **Supprimer**. Click a search to see every step of its best journey. When you're logged in, the history is stored in your account by the user service (`user_db.search_history`). When you're logged out, it's kept on the device.
+- **Enregistrés:** log in to save journeys and find them again on any device. Click one to open its full details.
 
 ## Testing the backend with Insomnia
 
-Import [insomnia/mobimix-insomnia.json](insomnia/mobimix-insomnia.json) into Insomnia. It contains 44 requests in 3 folders, one per service. All of them go through `http://localhost:8080`.
+Import [insomnia/mobimix-insomnia.json](insomnia/mobimix-insomnia.json) into Insomnia. It contains 42 requests in 3 folders, one per service. All of them go through `http://localhost:8080`.
+
+After the import, choose the **MobiMix (localhost)** environment at the top right. Screenshots of the main requests are in [docs/insomnia](docs/insomnia).
 
 To try the protected requests:
-1. Run **Register** or **Login**.
-2. Copy the returned token into the environment variable `token`.
-3. Run the protected requests (`me`, `saveJourney`, …).
+1. Send **register** (first time) or **login**. A small script keeps the returned token (**Scripts → After-response**).
+2. Send the protected requests (`me`, `saveJourney`, …): they use this token, there is nothing to copy.
 
 Interactive docs:
 - FastAPI Swagger: http://localhost:8080/api/journeys/docs
@@ -123,7 +123,7 @@ The metrics are time, cost, CO₂ and comfort. Each metric is normalised across 
 
 - [x] 3 microservices in 3 languages: Express.js, FastAPI, Spring Boot
 - [x] REST (journey and transport services) and GraphQL (user service)
-- [x] Real external APIs: Nantes Open Data, GBFS, IGN, SNCF, ADEME. Every source is cached in MongoDB; mock data is not the only source.
+- [x] Real external APIs: Nantes Open Data, GBFS, IGN, ADEME. Every source is cached in MongoDB; mock data is not the only source.
 - [x] MongoDB: a separate database for each service that stores data
 - [x] A Dockerfile per service and one `docker-compose.yml`, with volumes and health checks
 - [x] React + TypeScript + Vite frontend: search, results, preferences, authentication
@@ -132,7 +132,8 @@ The metrics are time, cost, CO₂ and comfort. Each metric is normalised across 
 
 ## Known limitations
 
-- The Bicloo live feed currently reports no station renting bikes; its last update was several days ago. The app warns about it.
+- Shared bikes come from Voi, which replaced Bicloo in Nantes in October 2026. The code calls this mode `BIKESHARE`, because GBFS is a standard format: for another operator, change the feed URL in `services/transport-data-service/src/config.js` and the label in `frontend/src/format.ts`.
+- The average speed of a shared e-bike (18 km/h) is our assumption. The price is the pay-as-you-go rate, without passes or discounts.
 - IGN has no bike routing profile, so bike legs use the road network with a bike speed.
 - Waiting times come from timetable frequency (departures per hour), not from real-time data.
 - Carpool journeys are estimates, because there is no public carpool-offer API. They are drawn from the official carpool areas.

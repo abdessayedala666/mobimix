@@ -1,5 +1,5 @@
 // Transportation Data Service (Express.js): the only service that talks to external
-// transport APIs (Nantes Métropole Open Data, Naolib GBFS, IGN, SNCF, ADEME Impact CO2).
+// transport APIs (Nantes Métropole Open Data, Voi GBFS, IGN, ADEME Impact CO2).
 import express from "express";
 import { config } from "./config.js";
 import { client, ensureIndexes } from "./db.js";
@@ -10,7 +10,6 @@ import { router as carpool } from "./routes/carpool.js";
 import { router as geo } from "./routes/geo.js";
 import { router as health } from "./routes/health.js";
 import { router as reference } from "./routes/reference.js";
-import { router as train } from "./routes/train.js";
 import { router as transit } from "./routes/transit.js";
 
 const app = express();
@@ -38,15 +37,13 @@ const ENDPOINTS = [
   "GET  /api/transport/bike/stations?lat=&lon=&radius=",
   "GET  /api/transport/bike/parks?lat=&lon=&radius=",
   "GET  /api/transport/carpool/areas?lat=&lon=&radius=",
-  "GET  /api/transport/train/stations?lat=&lon=&radius=",
-  "GET  /api/transport/train/journeys?from=&to=&datetime=",
   "GET  /api/transport/fares",
   "GET  /api/transport/co2-factors",
   "POST /api/transport/admin/import-gtfs",
 ];
 app.get("/api/transport", (_req, res) => res.json({ service: "transport-data-service", endpoints: ENDPOINTS }));
 
-for (const router of [health, geo, transit, bike, carpool, train, reference]) {
+for (const router of [health, geo, transit, bike, carpool, reference]) {
   app.use("/api/transport", router);
 }
 

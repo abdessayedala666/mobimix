@@ -34,12 +34,12 @@ class SearchHistoryControllerTest {
 
     private static SearchEntry entry(String id, String userId) {
         SearchEntry.Place place = new SearchEntry.Place("Commerce", 47.21, -1.55);
-        return new SearchEntry(id, userId, place, place, Priority.BALANCED, 3, "Tram 1", 12, Instant.now());
+        return new SearchEntry(id, userId, place, place, Priority.BALANCED, 3, "Tram 1", 12, null, Instant.now());
     }
 
     private static RecordSearchInput input(String originLabel) {
         return new RecordSearchInput(new PlaceInput(originLabel, 47.2177, -1.5417),
-                new PlaceInput("Trentemoult", 47.1952, -1.5791), Priority.GREENEST, 2, "Tram 1 + Navibus N1", 43);
+                new PlaceInput("Trentemoult", 47.1952, -1.5791), Priority.GREENEST, 2, "Tram 1 + Navibus N1", 43, "{\"title\":\"Tram 1 + Navibus N1\"}");
     }
 
     @Test
@@ -52,6 +52,7 @@ class SearchHistoryControllerTest {
         assertEquals("u1", saved.userId());
         assertEquals("Gare de Nantes", saved.origin().label()); // label is trimmed
         assertEquals(Priority.GREENEST, saved.priority());
+        assertEquals("{\"title\":\"Tram 1 + Navibus N1\"}", saved.details());
         verify(repo, never()).deleteAll(any());
     }
 
@@ -72,6 +73,12 @@ class SearchHistoryControllerTest {
     @Test
     void aSearchWithoutStartIsRejected() {
         ApiException error = assertThrows(ApiException.class, () -> controller.recordSearch(input(" "), jwtFor("u1")));
+        assertEquals(ErrorType.BAD_REQUEST, error.getType());
+    }
+
+    @Test
+    void abnormallyLargeDetailsAreRejected() {
+        ApiException error = assertThrows(ApiException.class, () -> Inputs.checkDetails("x".repeat(50_001)));
         assertEquals(ErrorType.BAD_REQUEST, error.getType());
     }
 

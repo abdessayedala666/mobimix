@@ -51,7 +51,7 @@ async def scoring_rules(request: Request):
         "boat_co2_assumption": "no ADEME factor for river shuttles: bus factor used",
         "fares": fares,
         "fares_source": "Nantes Métropole Open Data (live)" if fares_live else "stored defaults",
-        "estimates": {"carpool_eur_per_km": F.CARPOOL_EUR_PER_KM, "train_eur_per_km_if_no_fare": F.TRAIN_EUR_PER_KM},
+        "estimates": {"carpool_eur_per_km": F.CARPOOL_EUR_PER_KM},
     }
 
 

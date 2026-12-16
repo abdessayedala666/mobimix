@@ -22,13 +22,23 @@ public final class Inputs {
 
     public record SaveJourneyInput(String title, String originLabel, String destinationLabel,
                                    List<TransportMode> modes, int durationMin, double costEur, int co2Grams,
-                                   int transfers, String journeyRef) {
+                                   int transfers, String journeyRef, String details) {
     }
 
     public record PlaceInput(String label, double lat, double lon) {
     }
 
     public record RecordSearchInput(PlaceInput origin, PlaceInput destination, Priority priority, int resultCount,
-                                    String bestTitle, Integer bestDurationMin) {
+                                    String bestTitle, Integer bestDurationMin, String details) {
+    }
+
+    private static final int MAX_DETAILS = 50_000;
+
+    /** Full journeys are a few KB of JSON: refuse anything abnormally large. */
+    static String checkDetails(String details) {
+        if (details != null && details.length() > MAX_DETAILS) {
+            throw ApiException.badRequest("Journey details are too large");
+        }
+        return details;
     }
 }

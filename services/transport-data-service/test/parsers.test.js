@@ -3,15 +3,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { parseBiclooFares } from "../src/clients/nantesOpenData.js";
-import { navitiaToIso, toNavitia } from "../src/clients/sncf.js";
+import { countBikes, parseBikePlan } from "../src/clients/gbfs.js";
 import { parseCsvLine, parseGtfs, referenceDates, toSeconds } from "../src/importers/gtfsParser.js";
 
 const FIXTURE = fileURLToPath(new URL("./fixtures/mini-gtfs.zip", import.meta.url));
-const JUNE_1_2026 = Date.UTC(2026, 5, 1);
 
 test("parseGtfs builds one pattern per line and direction", async () => {
-  const result = await parseGtfs(FIXTURE, JUNE_1_2026);
+  const result = await parseGtfs(FIXTURE);
   const tram = result.patterns.find((p) => p.line === "1");
 
   // the longest trip is the representative one; quays are mapped to parent stops
@@ -28,19 +26,20 @@ test("parseGtfs builds one pattern per line and direction", async () => {
 });
 
 test("parseGtfs stops know their lines and modes", async () => {
-  const { stops } = await parseGtfs(FIXTURE, JUNE_1_2026);
+  const { stops } = await parseGtfs(FIXTURE);
   const byId = Object.fromEntries(stops.map((s) => [s._id, s]));
   assert.deepEqual(byId.SB.lines, ["1", "N1"]);
   assert.deepEqual(byId.SB.modes, ["BOAT", "TRAM"]);
   assert.deepEqual(byId.SA.location.coordinates, [-1.55, 47.21]);
 });
 
-test("referenceDates picks the next Tuesday, Saturday and Sunday", () => {
-  const ref = referenceDates(Date.UTC(2026, 0, 1), Date.UTC(2026, 11, 31), Date.UTC(2026, 11, 13)); // a Sunday
+test("referenceDates always picks the second week of the feed", () => {
+  const ref = referenceDates(Date.UTC(2026, 11, 3), Date.UTC(2027, 2, 7)); // the feed starts on a Thursday
   const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
+  assert.equal(iso(ref.saturday), "2026-12-12");
   assert.equal(iso(ref.sunday), "2026-12-13");
   assert.equal(iso(ref.weekday), "2026-12-15");
-  assert.equal(iso(ref.saturday), "2026-12-19");
+  assert.equal(iso(referenceDates(Date.UTC(2026, 11, 3), Date.UTC(2026, 11, 10)).weekday), "2026-12-08"); // short feed
 });
 
 test("parseCsvLine handles quotes and commas inside quotes", () => {
@@ -49,20 +48,16 @@ test("parseCsvLine handles quotes and commas inside quotes", () => {
   assert.equal(toSeconds("25:10:00"), 25 * 3600 + 600);
 });
 
-test("parseBiclooFares keeps the pay-as-you-go tiers", () => {
-  const usage = "Coût d'usage de la formule sur mesure";
-  const fares = parseBiclooFares([
-    { type_de_tarif: usage, libelle_tarif: "usage de 30 à 60mn", montant: "1.25" },
-    { type_de_tarif: usage, libelle_tarif: "usage de 0 à 30 min", montant: "0.75" },
-    { type_de_tarif: usage, libelle_tarif: "au dessus de 90 min par demi-heure supplémentaire", montant: "2" },
-    { type_de_tarif: "Coût d'accès du Ticket", libelle_tarif: "3 jours", montant: "5" },
-  ]);
-  assert.deepEqual(fares.tiers, [{ up_to_min: 30, eur: 0.75 }, { up_to_min: 60, eur: 1.25 }]);
-  assert.equal(fares.extra_per_30_min_eur, 2);
+test("parseBikePlan reads the unlock fee and the price per minute", () => {
+  const plans = [
+    { plan_id: "plan-scooter-421", price: 1, per_min_pricing: [{ start: 0, rate: 0.5, interval: 1 }] },
+    { plan_id: "plan-bike-421", price: 0, per_min_pricing: [{ start: 0, rate: 0.21, interval: 1 }] },
+  ];
+  assert.deepEqual(parseBikePlan(plans), { unlock_eur: 0, per_min_eur: 0.21 });
+  assert.throws(() => parseBikePlan([]));
 });
 
-test("SNCF local times convert with the right Paris offset", () => {
-  assert.equal(navitiaToIso("20261214T083000"), "2026-12-14T08:30:00+01:00"); // winter
-  assert.equal(navitiaToIso("20260714T083000"), "2026-07-14T08:30:00+02:00"); // summer
-  assert.equal(toNavitia(new Date("2026-12-14T07:30:00Z")), "20261214T083000");
+test("countBikes ignores scooters", () => {
+  const types = [{ vehicle_type_id: "voi_scooter", count: 3 }, { vehicle_type_id: "voi_bike", count: 4 }];
+  assert.equal(countBikes({ num_bikes_available: 7, vehicle_types_available: types }), 4);
 });

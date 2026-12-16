@@ -13,12 +13,11 @@ export const config = {
     gtfs: "244400404_transports_commun_naolib_nantes_metropole_gtfs",
     bikeParks: "244400404_abris-velos-nantes-metropole",
     carpool: "244400404_lieux-covoiturage-nantes-metropole",
-    biclooFares: "244400404_services-velos-bicloo-nantes-metropole-tarifs",
   },
-  gbfsBase: "https://api.cyclocity.fr/contracts/nantes/gbfs/v2",
+  // Voi shared e-bikes (they replaced Bicloo in October 2026). Official feed, listed on
+  // https://transport.data.gouv.fr/datasets/gbfs-nantes
+  gbfsBase: "https://api.voiapp.io/gbfs/fr/6bb6b5dc-1cda-4da7-9216-d3023a0bc54a/v2/421",
   ignBase: "https://data.geopf.fr",
-  sncfBase: "https://api.sncf.com/v1/coverage/sncf",
-  sncfApiToken: env.SNCF_API_TOKEN ?? "", // free token: https://numerique.sncf.com/startup/api/
   impactco2Base: "https://impactco2.fr/api/v1",
 
   httpTimeoutMs: int(env.HTTP_TIMEOUT_MS, 15000),
@@ -27,12 +26,10 @@ export const config = {
   // Cache freshness, in seconds
   ttl: {
     bikeStatus: 60,
-    bikeInfo: 24 * 3600,
+    bikeInfo: 6 * 3600,
     geocode: 30 * 24 * 3600,
     route: 7 * 24 * 3600,
-    trainJourneys: 10 * 60,
-    trainStations: 30 * 24 * 3600,
-    co2: 30 * 24 * 3600,
+    co2: 7 * 24 * 3600, // ADEME does revise its values
     fares: 7 * 24 * 3600,
   },
 };

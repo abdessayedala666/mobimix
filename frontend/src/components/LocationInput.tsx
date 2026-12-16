@@ -1,6 +1,7 @@
 // Address field with suggestions from the IGN geocoder (through the Journey Service).
 import { useEffect, useRef, useState } from "react";
 import { geocode } from "../api/journeys";
+import { frKind } from "../fr";
 import type { GeocodeResult, Point } from "../types";
 
 interface Props {
@@ -86,7 +87,7 @@ export function LocationInput({ label, value, onChange, placeholder }: Props) {
               onMouseDown={() => choose(r)}
             >
               <span>{r.label}</span>
-              <small>{r.kind}</small>
+              <small>{frKind(r.kind)}</small>
             </li>
           ))}
         </ul>
